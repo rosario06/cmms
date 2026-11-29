@@ -263,6 +263,13 @@ public class Asset extends CompanyAudit {
         return (user.getRole().getViewPermissions().contains(PermissionEntity.ASSETS) &&
                 (user.getRole().getViewOtherPermissions().contains(PermissionEntity.ASSETS) || (getCreatedBy() != null && getCreatedBy().equals(user.getId())) || isAssignedTo(user)));
     }
+
+    @PrePersist
+    private void ensurePublicQrCode() {
+        if (this.publicQrCode == null || this.publicQrCode.isBlank()) {
+            this.publicQrCode = "AST-" + UUID.randomUUID().toString().replace("-", "").substring(0, 8).toUpperCase(Locale.ROOT);
+        }
+    }
 }
 
 
