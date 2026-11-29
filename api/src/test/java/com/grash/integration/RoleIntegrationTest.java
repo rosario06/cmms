@@ -107,7 +107,7 @@ class RoleIntegrationTest extends AbstractIntegrationTest {
     void findByCompany_returnsDefaultPlusCompanyRoles() {
         List<Role> result = roleService.findByCompany(company.getId());
 
-        assertEquals(7, result.size());
+        assertEquals(8, result.size());
         assertTrue(result.contains(companyRole));
         Set<RoleCode> codes = result.stream().map(Role::getCode).collect(Collectors.toSet());
         assertTrue(codes.contains(RoleCode.ADMIN));
@@ -139,7 +139,7 @@ class RoleIntegrationTest extends AbstractIntegrationTest {
 
         List<Role> result = roleService.findByCompany(company.getId());
 
-        assertEquals(7, result.size());
+        assertEquals(8, result.size());
         assertFalse(result.contains(otherRole));
     }
 
@@ -147,7 +147,7 @@ class RoleIntegrationTest extends AbstractIntegrationTest {
     void findDefaultRoles_returnsOnlyDefaultRoles() {
         List<Role> result = roleService.findDefaultRoles();
 
-        assertEquals(6, result.size());
+        assertEquals(7, result.size());
         assertTrue(result.stream().allMatch(role -> role.getCompanySettings() == null));
         assertTrue(result.stream().noneMatch(role -> role.getCode() == RoleCode.USER_CREATED));
         Set<RoleCode> codes = result.stream().map(Role::getCode).collect(Collectors.toSet());
@@ -157,6 +157,7 @@ class RoleIntegrationTest extends AbstractIntegrationTest {
         assertTrue(codes.contains(RoleCode.LIMITED_TECHNICIAN));
         assertTrue(codes.contains(RoleCode.VIEW_ONLY));
         assertTrue(codes.contains(RoleCode.REQUESTER));
+        assertTrue(codes.contains(RoleCode.CUSTOMER_PORTAL));
     }
 
     @Test
