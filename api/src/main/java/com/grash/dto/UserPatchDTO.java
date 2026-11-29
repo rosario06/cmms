@@ -52,4 +52,8 @@ public class UserPatchDTO {
     @Schema(description = "Work schedule (business hours) of the user; send an object without id to remove it. " +
             "Requires edit permission on people", implementation = IdDTO.class)
     private IdDTO workSchedule;
+
+    @Schema(description = "Corporate customer linked to this user; send an object without id to unlink it. " +
+            "Requires edit permission on people", implementation = IdDTO.class)
+    private IdDTO customer;
 }

@@ -128,7 +128,8 @@ public class IntegrationService {
         boolean willHaveKey = apiKey == null ? hasText(config.getMapsApiKeyEnc()) : !apiKey.isEmpty();
         boolean willBeEnabled = patch.getEnabled() != null ? patch.getEnabled() : config.isMapsEnabled();
         MapsProvider provider = patch.getProvider() != null ? patch.getProvider() : config.getMapsProvider();
-        if (willBeEnabled && (provider == null || !willHaveKey)) {
+        boolean keyRequired = provider != MapsProvider.OPENSTREETMAP;
+        if (willBeEnabled && (provider == null || (keyRequired && !willHaveKey))) {
             throw badRequest("Maps cannot be enabled without a provider and an API key");
         }
         // encrypt before mutating anything: fails with 409 when the encryption key is not configured

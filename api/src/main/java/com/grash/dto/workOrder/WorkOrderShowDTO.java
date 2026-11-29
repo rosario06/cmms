@@ -71,4 +71,19 @@ public class WorkOrderShowDTO extends WorkOrderBaseShowDTO {
     @Schema(description = "Labor hours covered by the service contract")
     private double contractCoveredHours;
 
+    @Schema(description = "Destination latitude for service dispatch and live tracking")
+    private Double latitude;
+
+    @Schema(description = "Destination longitude for service dispatch and live tracking")
+    private Double longitude;
+
+    @Schema(description = "Destination address for dispatch")
+    private String address;
+
+    @Schema(description = "Public tracking token for real-time GPS tracking")
+    private String trackingToken;
+
+    @Schema(description = "Real-time technician dispatch tracking status")
+    private com.grash.model.enums.WorkOrderTrackingStatus trackingStatus;
+
 }

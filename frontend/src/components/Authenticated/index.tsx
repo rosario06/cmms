@@ -28,6 +28,14 @@ const Authenticated: FC<AuthenticatedProps> = (props: { children: any }) => {
     return <Navigate to={requestedLocation} />;
   }
 
+  if (
+    auth.user?.role?.code === 'CUSTOMER_PORTAL' &&
+    !location.pathname.startsWith('/portal') &&
+    !location.pathname.startsWith('/track')
+  ) {
+    return <Navigate to="/portal" replace />;
+  }
+
   return <>{children}</>;
 };
 

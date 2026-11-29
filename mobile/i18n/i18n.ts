@@ -45,8 +45,8 @@ i18n
     compatibilityJSON: 'v3',
     resources,
     keySeparator: false,
-    lng: 'en',
-    fallbackLng: 'en',
+    lng: 'es',
+    fallbackLng: 'es',
     react: {
       useSuspense: true
     },

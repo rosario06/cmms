@@ -26,8 +26,10 @@ import {
 } from '../../../../utils/urlPaths';
 import { useContext, useState } from 'react';
 import QrCodeIcon from '@mui/icons-material/QrCode';
+import QrCode2Icon from '@mui/icons-material/QrCode2';
 import QrLabelModal from '../../components/QrLabelModal';
-import { useDispatch } from '../../../../store';
+import { useDispatch, useSelector } from '../../../../store';
+import Location from '../../../../models/owns/location';
 import { editAsset } from '../../../../slices/asset';
 import { CompanySettingsContext } from '../../../../contexts/CompanySettingsContext';
 import AssetStatusSelect from '../components/AssetStatusSelect';
@@ -82,13 +84,51 @@ const AssetDetails = ({ asset, loading, onCopy }: PropsType) => {
   const { hasCreatePermission, hasEditPermission, hasViewPermission } =
     useAuth();
   const [openQrLabel, setOpenQrLabel] = useState<boolean>(false);
+  const [openServiceQrLabel, setOpenServiceQrLabel] = useState<boolean>(false);
   const navigate = useNavigate();
+  const { locations, locationsMini } = useSelector((state) => state.locations);
   const { getFormattedDate, getFormattedCurrency } = useContext(
     CompanySettingsContext
   );
   const dispatch = useDispatch();
+
+  const buildLocationHierarchy = (loc?: Location | null): string => {
+    if (!loc) return '';
+    const locationList: any[] = [
+      ...(locationsMini || []),
+      ...(Array.isArray(locations) ? locations : locations?.content || [])
+    ];
+    const byId = new Map<number, any>();
+    locationList.forEach((item) => {
+      if (item?.id) byId.set(item.id, item);
+    });
+    const segments: string[] = [];
+    const visited = new Set<number>();
+    let current: any = loc;
+    while (current && !visited.has(current.id)) {
+      visited.add(current.id);
+      if (current.name) segments.unshift(current.name);
+      const nextParent =
+        current.parentLocation ||
+        (current.parentId ? byId.get(current.parentId) : null);
+      current = nextParent
+        ? byId.get(nextParent.id) || nextParent
+        : null;
+    }
+    return segments.join(' > ');
+  };
+
+  const serviceQrCode =
+    asset?.publicQrCode ||
+    (asset ? `AST-${String(asset.id).padStart(6, '0')}` : '');
+  const serviceQrUrl = serviceQrCode
+    ? `https://kelocode.com/request-qr/${serviceQrCode}`
+    : '';
+  const assetLocationHierarchy = buildLocationHierarchy(asset?.location);
+
   const informationFields = [
     { label: t('name'), value: asset?.name },
+    { label: t('service_qr_code'), value: asset?.publicQrCode },
     { label: t('description'), value: asset?.description },
     { label: t('category'), value: asset?.category?.name },
     { label: t('model'), value: asset?.model },
@@ -217,6 +257,23 @@ const AssetDetails = ({ asset, loading, onCopy }: PropsType) => {
           fileName={`asset-${asset.id}-qr`}
         />
       )}
+      {asset && serviceQrCode && (
+        <QrLabelModal
+          open={openServiceQrLabel}
+          onClose={() => setOpenServiceQrLabel(false)}
+          modalTitle={t('service_qr_label')}
+          title={asset.name}
+          codeBadge={serviceQrCode}
+          subtitle={
+            [assetLocationHierarchy, asset.model].filter(Boolean).join(' • ') ||
+            undefined
+          }
+          calloutText={t('scan_to_report_issue')}
+          value={serviceQrUrl}
+          previewPath={`/request-qr/${serviceQrCode}`}
+          fileName={`service-qr-${serviceQrCode}`}
+        />
+      )}
       <Grid container spacing={2}>
         <Grid item xs={12}>
           <Card sx={{ p: 2 }}>
@@ -249,13 +306,23 @@ const AssetDetails = ({ asset, loading, onCopy }: PropsType) => {
                       </IconButton>
                     )}
                     {asset && hasViewPermission(PermissionEntity.ASSETS) && (
-                      <Button
-                        variant="outlined"
-                        startIcon={<QrCodeIcon />}
-                        onClick={() => setOpenQrLabel(true)}
-                      >
-                        {t('qr_label')}
-                      </Button>
+                      <>
+                        <Button
+                          variant="outlined"
+                          startIcon={<QrCodeIcon />}
+                          onClick={() => setOpenQrLabel(true)}
+                        >
+                          {t('qr_label')}
+                        </Button>
+                        <Button
+                          variant="contained"
+                          color="secondary"
+                          startIcon={<QrCode2Icon />}
+                          onClick={() => setOpenServiceQrLabel(true)}
+                        >
+                          {t('service_qr_label')}
+                        </Button>
+                      </>
                     )}
                   </Stack>
                   {hasCreatePermission(PermissionEntity.WORK_ORDERS) && (

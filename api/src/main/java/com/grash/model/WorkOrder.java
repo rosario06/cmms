@@ -104,6 +104,29 @@ public class WorkOrder extends WorkOrderBase {
     @NotAudited
     private Date firstRespondedAt;
 
+    @Schema(description = "Optional estimated budget/quote amount evaluated for multilevel approvals")
+    @Audited(withModifiedFlag = true)
+    private Double estimatedAmount;
+
+    @NotAudited
+    private Double latitude;
+
+    @NotAudited
+    private Double longitude;
+
+    @NotAudited
+    @Column(length = 500)
+    private String address;
+
+    @NotAudited
+    @Column(length = 64, unique = true)
+    private String trackingToken;
+
+    @NotAudited
+    @jakarta.persistence.Enumerated(jakarta.persistence.EnumType.STRING)
+    @Column(length = 30)
+    private com.grash.model.enums.WorkOrderTrackingStatus trackingStatus;
+
     @NotAudited
     @jakarta.persistence.Enumerated(jakarta.persistence.EnumType.STRING)
     private com.grash.model.enums.SlaStatus slaStatus;

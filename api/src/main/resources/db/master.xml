@@ -255,4 +255,10 @@
              relativeToChangelogFile="true"/>
     <include file="changelog/2026_11_27_1795805640_work_schedules_holidays.xml"
              relativeToChangelogFile="true"/>
+    <include file="changelog/2026_11_28_1800000000_portal_approvals_automations.xml"
+             relativeToChangelogFile="true"/>
+    <include file="changelog/2026_11_28_2000000000_asset_public_qr_and_request_reporter.xml"
+             relativeToChangelogFile="true"/>
+    <include file="changelog/2026_11_28_2200000000_marketplace_tracking_payments.xml"
+             relativeToChangelogFile="true"/>
 </databaseChangeLog>

@@ -9,4 +9,7 @@ export default interface Request extends WorkOrderBase {
   workOrder: WorkOrderMini;
   customId: string;
   contact: string;
+  reporterName?: string;
+  reporterEmail?: string;
+  reporterPhone?: string;
 }

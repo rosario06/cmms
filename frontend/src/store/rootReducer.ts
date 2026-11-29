@@ -54,6 +54,10 @@ import { reducer as costCenterReducer } from 'src/slices/costCenter';
 import { reducer as invoiceReducer } from 'src/slices/invoice';
 import { reducer as workScheduleReducer } from 'src/slices/workSchedule';
 import { reducer as holidayReducer } from 'src/slices/holiday';
+import { reducer as portalReducer } from 'src/slices/portal';
+import { reducer as approvalReducer } from 'src/slices/approval';
+import { reducer as automationReducer } from 'src/slices/automation';
+import { reducer as marketplaceReducer } from 'src/slices/marketplace';
 
 const rootReducer = combineReducers({
   customers: customerReducer,
@@ -109,7 +113,11 @@ const rootReducer = combineReducers({
   costCenters: costCenterReducer,
   invoices: invoiceReducer,
   workSchedules: workScheduleReducer,
-  holidays: holidayReducer
+  holidays: holidayReducer,
+  portal: portalReducer,
+  approvals: approvalReducer,
+  automations: automationReducer,
+  marketplace: marketplaceReducer
 });
 
 export default rootReducer;

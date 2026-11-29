@@ -45,6 +45,10 @@ public class TaskController {
     private final TaskMapper taskMapper;
     private final PreventiveMaintenanceService preventiveMaintenanceService;
 
+    @org.springframework.beans.factory.annotation.Autowired(required = false)
+    @org.springframework.context.annotation.Lazy
+    private AutomationEngineService automationEngineService;
+
     @GetMapping("/{id}")
     @PreAuthorize("permitAll()")
     public TaskShowDTO getById(@PathVariable("id") Long id, HttpServletRequest req) {
@@ -222,6 +226,21 @@ public class TaskController {
                     workflowService.findByMainConditionAndCompany(WFMainCondition.TASK_UPDATED,
                             user.getCompany().getId());
             workflows.forEach(workflow -> workflowService.runTask(workflow, patchedTask));
+            if (automationEngineService != null && patchedTask.getValue() != null
+                    && "FAIL".equalsIgnoreCase(patchedTask.getValue().trim())
+                    && patchedTask.getWorkOrder() != null) {
+                WorkOrder wo = patchedTask.getWorkOrder();
+                Map<String, String> ctx = new HashMap<>();
+                ctx.put("workOrderId", String.valueOf(wo.getId()));
+                ctx.put("title", wo.getTitle() == null ? "" : wo.getTitle());
+                ctx.put("priority", wo.getPriority() == null ? "" : wo.getPriority().name());
+                ctx.put("locationId", wo.getLocation() == null ? "" : String.valueOf(wo.getLocation().getId()));
+                ctx.put("assetId", wo.getAsset() == null ? "" : String.valueOf(wo.getAsset().getId()));
+                ctx.put("taskLabel", patchedTask.getTaskBase() == null ? "" : patchedTask.getTaskBase().getLabel());
+                ctx.put("taskValue", patchedTask.getValue());
+                automationEngineService.trigger(com.grash.model.enums.AutomationTriggerEvent.CHECKLIST_ITEM_FAILED,
+                        user.getCompany(), patchedTask.getId(), ctx);
+            }
             return taskMapper.toShowDto(patchedTask);
         } else throw new CustomException("Task not found", HttpStatus.NOT_FOUND);
     }

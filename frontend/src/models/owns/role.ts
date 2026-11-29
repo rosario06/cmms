@@ -27,7 +27,8 @@ export type RoleCode =
   | 'LIMITED_TECHNICIAN'
   | 'VIEW_ONLY'
   | 'REQUESTER'
-  | 'USER_CREATED';
+  | 'USER_CREATED'
+  | 'CUSTOMER_PORTAL';
 export interface Role {
   id: number;
   name: string;

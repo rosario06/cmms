@@ -68,6 +68,10 @@ public class CustomerInvoiceService {
     private final AdditionalCostService additionalCostService;
     private final TransactionTemplate transactionTemplate;
 
+    @org.springframework.beans.factory.annotation.Autowired(required = false)
+    @org.springframework.context.annotation.Lazy
+    private ApprovalService approvalService;
+
     // ---------------------------------------------------------------- permissions
 
     public void checkCanRead(User user) {
@@ -390,6 +394,24 @@ public class CustomerInvoiceService {
         requireStatus(invoice, "Only draft invoices can be issued", InvoiceStatus.DRAFT);
         if (invoice.getLines() == null || invoice.getLines().isEmpty())
             throw new CustomException("An invoice without lines cannot be issued", HttpStatus.BAD_REQUEST);
+        if (approvalService != null) {
+            if (approvalService.isBlockedByApproval(com.grash.model.enums.ApprovalEntityType.INVOICE, invoice.getId())) {
+                throw new CustomException("Invoice is pending multilevel approval", HttpStatus.CONFLICT);
+            }
+            java.util.Optional<com.grash.model.ApprovalRequest> triggered = approvalService.evaluateAndTrigger(
+                    com.grash.model.enums.ApprovalEntityType.INVOICE,
+                    invoice.getId(),
+                    invoice.getTotalAmount(),
+                    null,
+                    user,
+                    invoice.getCustomer(),
+                    invoice.getCompany(),
+                    "Invoice " + invoice.getInvoiceNumber()
+            );
+            if (triggered.isPresent()) {
+                throw new CustomException("Invoice submitted for multilevel approval", HttpStatus.CONFLICT);
+            }
+        }
         Date now = new Date();
         long termMillis = DEFAULT_DUE_DAYS * 86_400_000L;
         if (invoice.getIssueDate() != null && invoice.getDueDate() != null

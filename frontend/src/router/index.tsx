@@ -30,6 +30,22 @@ const RequestPortalPublicPage = Loader(
   )
 );
 
+const CustomerPortal = Loader(
+  lazy(() => import('../content/own/Portal'))
+);
+
+const PublicQrRequest = Loader(
+  lazy(() => import('../content/pages/PublicQrRequest'))
+);
+
+const PublicTracking = Loader(
+  lazy(() => import('../content/pages/PublicTracking'))
+);
+
+const MarketplacePage = Loader(
+  lazy(() => import('../content/own/Marketplace'))
+);
+
 const router: RouteObject[] = [
   {
     path: 'account',
@@ -43,6 +59,35 @@ const router: RouteObject[] = [
   {
     path: 'request-portal/:uuid',
     element: <RequestPortalPublicPage />
+  },
+  {
+    path: 'request-qr/:qrCode',
+    element: <PublicQrRequest />
+  },
+  {
+    path: 'track/:trackingToken',
+    element: <PublicTracking />
+  },
+  {
+    path: 'portal',
+    children: [
+      {
+        path: '',
+        element: (
+          <Authenticated>
+            <CustomerPortal />
+          </Authenticated>
+        )
+      },
+      {
+        path: 'marketplace',
+        element: (
+          <Authenticated>
+            <MarketplacePage portalMode />
+          </Authenticated>
+        )
+      }
+    ]
   },
   {
     path: 'app',

@@ -2,6 +2,7 @@ package com.grash.model;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonProperty;
+import com.grash.dto.IdDTO;
 import com.grash.model.abstracts.Audit;
 import com.grash.model.abstracts.CompanyAudit;
 import com.grash.model.enums.Language;
@@ -96,6 +97,10 @@ public class User extends CompanyAudit {
 
     @ManyToOne(fetch = FetchType.LAZY)
     private Location location;
+
+    @Schema(description = "Corporate customer linked to a CUSTOMER_PORTAL user", implementation = IdDTO.class)
+    @ManyToOne(fetch = FetchType.LAZY)
+    private Customer customer;
 
     @OneToMany(mappedBy = "superUser", fetch = FetchType.LAZY)
     @JsonIgnore

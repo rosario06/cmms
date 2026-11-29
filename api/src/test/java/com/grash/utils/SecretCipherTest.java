@@ -131,4 +131,34 @@ class SecretCipherTest {
         assertEquals("abc", SecretCipher.last4("abc"));
         assertNull(SecretCipher.last4(null));
     }
+
+    @Test
+    void fallbackToJwtSecret_base64Key_encryptsAndDecrypts() {
+        String jwtBase64 = "sD1HBM6ngcaDLMzDqgA9Pn9LEECNAp0C1EOHIR/D+q4=";
+        SecretCipher cipher = new SecretCipher("", jwtBase64);
+
+        assertTrue(cipher.isConfigured());
+        String encrypted = cipher.encrypt("stripe_live_secret");
+        assertEquals("stripe_live_secret", cipher.decrypt(encrypted));
+    }
+
+    @Test
+    void fallbackToJwtSecret_nonBase64_derivesSha256Key() {
+        SecretCipher cipherA = new SecretCipher(null, "my-plain-jwt-secret");
+        SecretCipher cipherB = new SecretCipher("invalid-base64", "my-plain-jwt-secret");
+
+        assertTrue(cipherA.isConfigured());
+        String encrypted = cipherA.encrypt("webhook_secret");
+        assertEquals("webhook_secret", cipherB.decrypt(encrypted));
+    }
+
+    @Test
+    void explicitEncryptionKey_takesPrecedenceOverJwtSecret() {
+        String jwtBase64 = "sD1HBM6ngcaDLMzDqgA9Pn9LEECNAp0C1EOHIR/D+q4=";
+        SecretCipher withBoth = new SecretCipher(KEY_A, jwtBase64);
+        SecretCipher onlyKeyA = new SecretCipher(KEY_A, null);
+
+        String encrypted = withBoth.encrypt("api-token");
+        assertEquals("api-token", onlyKeyA.decrypt(encrypted));
+    }
 }

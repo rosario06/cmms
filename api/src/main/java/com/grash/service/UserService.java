@@ -18,6 +18,7 @@ import com.grash.model.*;
 import com.grash.model.enums.PermissionEntity;
 import com.grash.model.enums.RoleCode;
 import com.grash.model.enums.RoleType;
+import com.grash.repository.CustomerRepository;
 import com.grash.repository.UserRepository;
 import com.grash.repository.VerificationTokenRepository;
 import com.grash.repository.WorkScheduleRepository;
@@ -80,6 +81,12 @@ public class UserService {
     private final RefreshTokenService refreshTokenService;
     private final ApiKeyService apiKeyService;
     private final WorkScheduleRepository workScheduleRepository;
+    private CustomerRepository customerRepository;
+
+    @org.springframework.beans.factory.annotation.Autowired(required = false)
+    public void setCustomerRepository(CustomerRepository customerRepository) {
+        this.customerRepository = customerRepository;
+    }
 
     @Value("${api.host}")
     private String PUBLIC_API_URL;
@@ -451,6 +458,17 @@ public class UserService {
                         workScheduleRepository.findByIdAndCompany_Id(scheduleId, savedUser.getCompany().getId())
                                 .orElseThrow(() -> new CustomException("Work schedule not found",
                                         HttpStatus.NOT_FOUND)));
+            }
+            if (userReq.getCustomer() != null && customerRepository != null) {
+                Long customerId = userReq.getCustomer().getId();
+                if (customerId == null) {
+                    updatedUser.setCustomer(null);
+                } else {
+                    Customer customer = customerRepository.findById(customerId)
+                            .filter(c -> c.getCompany() != null && c.getCompany().getId().equals(savedUser.getCompany().getId()))
+                            .orElseThrow(() -> new CustomException("Customer not found", HttpStatus.NOT_FOUND));
+                    updatedUser.setCustomer(customer);
+                }
             }
             Sanitizer.sanitizeUser(updatedUser);
             updatedUser = userRepository.saveAndFlush(updatedUser);

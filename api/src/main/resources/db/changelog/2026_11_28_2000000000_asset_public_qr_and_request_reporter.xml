@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.3.xsd">
+
+    <changeSet id="2000000000-1" author="Atlas">
+        <addColumn tableName="asset">
+            <column name="public_qr_code" type="VARCHAR(64)"/>
+        </addColumn>
+        <sql>UPDATE asset SET public_qr_code = 'AST-' || LPAD(CAST(id AS VARCHAR), 6, '0') WHERE public_qr_code IS NULL;</sql>
+        <addNotNullConstraint tableName="asset" columnName="public_qr_code" columnDataType="VARCHAR(64)"/>
+        <addUniqueConstraint tableName="asset" columnNames="public_qr_code" constraintName="uk_asset_public_qr_code"/>
+        <createIndex tableName="asset" indexName="idx_asset_public_qr_code">
+            <column name="public_qr_code"/>
+        </createIndex>
+    </changeSet>
+
+    <changeSet id="2000000000-2" author="Atlas">
+        <addColumn tableName="request">
+            <column name="reporter_name" type="VARCHAR(255)"/>
+            <column name="reporter_email" type="VARCHAR(255)"/>
+            <column name="reporter_phone" type="VARCHAR(100)"/>
+        </addColumn>
+    </changeSet>
+
+</databaseChangeLog>

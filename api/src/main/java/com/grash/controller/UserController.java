@@ -119,6 +119,13 @@ public class UserController {
                 if (scheduleChanged && !canEditBilling)
                     throw new CustomException("You don't have permission to assign a work schedule",
                             HttpStatus.FORBIDDEN);
+                Long savedCustomerId = savedUser.getCustomer() == null ? null : savedUser.getCustomer().getId();
+                Long requestedCustomerId = userReq.getCustomer() == null ? null : userReq.getCustomer().getId();
+                boolean customerChanged = userReq.getCustomer() != null
+                        && !java.util.Objects.equals(savedCustomerId, requestedCustomerId);
+                if (customerChanged && !canEditBilling)
+                    throw new CustomException("You don't have permission to assign a customer",
+                            HttpStatus.FORBIDDEN);
                 return userMapper.toResponseDto(userService.update(id, userReq));
             } else {
                 throw new CustomException("You don't have permission", HttpStatus.NOT_ACCEPTABLE);

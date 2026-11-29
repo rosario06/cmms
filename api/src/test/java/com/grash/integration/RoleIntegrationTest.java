@@ -328,7 +328,7 @@ class RoleIntegrationTest extends AbstractIntegrationTest {
         roleService.updateDefaultRoles();
 
         List<Role> defaults = roleService.findDefaultRoles();
-        assertEquals(6, defaults.size());
+        assertEquals(7, defaults.size());
 
         Role upToDateAdmin = Helper.getDefaultRoles().stream()
                 .filter(role -> role.getCode() == RoleCode.ADMIN)

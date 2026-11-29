@@ -36,6 +36,10 @@ public class Asset extends CompanyAudit {
     @Schema(description = "Custom identifier for the asset", accessMode = Schema.AccessMode.READ_ONLY)
     private String customId;
 
+    @Column(name = "public_qr_code", unique = true, nullable = false, length = 64)
+    @Schema(description = "Unique public QR code token used for service request scanning", accessMode = Schema.AccessMode.READ_ONLY)
+    private String publicQrCode;
+
     @Schema(description = "Indicates whether the asset is archived")
     private boolean archived;
 

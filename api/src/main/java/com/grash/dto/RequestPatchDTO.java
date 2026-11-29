@@ -15,4 +15,7 @@ public class RequestPatchDTO extends WorkOrderBasePatchDTO {
 
     @Schema(description = "Audio description file attached to the request", implementation = IdDTO.class)
     private File audioDescription;
+
+    @Schema(description = "Estimated quote/budget amount")
+    private Double estimatedAmount;
 }

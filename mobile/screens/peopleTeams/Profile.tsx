@@ -37,6 +37,12 @@ import { IconWithLabel } from '../../components/IconWithLabel';
 import internationalization, {
   supportedLanguages
 } from '../../i18n/i18n';
+import {
+  getMyTechnicianProfile,
+  TechnicianAvailability,
+  updateMyTechnicianProfile
+} from '../../utils/fieldApi';
+import { getCurrentCoords } from '../../utils/locationHelper';
 
 export default function UserProfile({
   navigation,
@@ -95,9 +101,50 @@ export default function UserProfile({
     }
   ];
 
+  const [availability, setAvailability] =
+    useState<TechnicianAvailability>('OFFLINE');
+  const [updatingAvailability, setUpdatingAvailability] =
+    useState<boolean>(false);
+  const isTechnicianEligible =
+    user?.role?.code !== 'REQUESTER' && user?.role?.code !== 'CUSTOMER_PORTAL';
+
   useEffect(() => {
     fetchUserSettings();
+    if (isTechnicianEligible) {
+      getMyTechnicianProfile()
+        .then((profile) => {
+          if (profile?.availabilityStatus) {
+            setAvailability(profile.availabilityStatus);
+          }
+        })
+        .catch(() => {});
+    }
   }, []);
+
+  const handleToggleAvailability = async (online: boolean) => {
+    const nextStatus: TechnicianAvailability = online ? 'ONLINE' : 'OFFLINE';
+    setUpdatingAvailability(true);
+    try {
+      const coords = online ? await getCurrentCoords() : null;
+      const updated = await updateMyTechnicianProfile({
+        availabilityStatus: nextStatus,
+        ...(coords
+          ? { currentLat: coords.latitude, currentLng: coords.longitude }
+          : {})
+      });
+      setAvailability(updated.availabilityStatus);
+      showSnackBar(
+        online
+          ? 'Disponible para asignaciones del Marketplace'
+          : 'Estado cambiado a Desconectado',
+        'success'
+      );
+    } catch {
+      showSnackBar('No se pudo actualizar la disponibilidad', 'error');
+    } finally {
+      setUpdatingAvailability(false);
+    }
+  };
   const onPictureChange = async () => {
     const { status } = await ImagePicker.requestMediaLibraryPermissionsAsync();
 
@@ -431,6 +478,35 @@ export default function UserProfile({
           )}
         </View>
       </View>
+
+      {isTechnicianEligible && (
+        <View style={styles.section}>
+          <Text variant="titleMedium" style={styles.sectionTitle}>
+            Disponibilidad en Campo (Marketplace)
+          </Text>
+          <View style={styles.sectionContent}>
+            <View style={styles.switchRow}>
+              <View style={{ flex: 1, paddingRight: 12 }}>
+                <Text variant="bodyMedium" style={{ fontWeight: '600' }}>
+                  {availability === 'ONLINE'
+                    ? 'En Línea / Disponible'
+                    : availability === 'BUSY'
+                    ? 'Ocupado'
+                    : 'Desconectado'}
+                </Text>
+                <Text variant="bodySmall" style={{ color: '#666' }}>
+                  Actívalo para recibir órdenes inteligentes por proximidad
+                </Text>
+              </View>
+              <Switch
+                disabled={updatingAvailability}
+                value={availability === 'ONLINE'}
+                onValueChange={handleToggleAvailability}
+              />
+            </View>
+          </View>
+        </View>
+      )}
 
       {user?.role.code !== 'REQUESTER' && (
         <View style={styles.section}>

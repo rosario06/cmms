@@ -18,6 +18,9 @@ public class AssetMiniDTO {
     @Schema(description = "Custom identifier")
     private String customId;
 
+    @Schema(description = "Unique public QR code token for service request scanning")
+    private String publicQrCode;
+
     @Schema(description = "Parent asset ID")
     private Long parentId;
 

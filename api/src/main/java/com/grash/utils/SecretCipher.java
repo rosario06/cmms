@@ -1,6 +1,7 @@
 package com.grash.utils;
 
 import com.grash.exception.CustomException;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Component;
@@ -10,14 +11,17 @@ import javax.crypto.spec.GCMParameterSpec;
 import javax.crypto.spec.SecretKeySpec;
 import java.nio.charset.StandardCharsets;
 import java.security.GeneralSecurityException;
+import java.security.MessageDigest;
+import java.security.NoSuchAlgorithmException;
 import java.security.SecureRandom;
 import java.util.Base64;
 
 /**
  * Encrypts integration secrets at rest with AES-256-GCM.
  * Format: "v1:" + base64(iv || ciphertext+tag). A random 12-byte IV is generated per value.
- * The key comes from the property integrations.encryption-key (base64 of 32 bytes).
- * When the key is missing or invalid, encrypt/decrypt fail and nothing is ever stored in clear.
+ * The key comes from the property integrations.encryption-key (base64 of 32 bytes),
+ * or falls back to deriving a 32-byte AES key from security.jwt.token.secret-key / JWT_SECRET_KEY.
+ * When both keys are missing or invalid, encrypt/decrypt fail and nothing is ever stored in clear.
  */
 @Component
 public class SecretCipher {
@@ -31,8 +35,42 @@ public class SecretCipher {
     private final SecureRandom secureRandom = new SecureRandom();
     private final SecretKeySpec key;
 
-    public SecretCipher(@Value("${integrations.encryption-key:}") String encodedKey) {
-        this.key = parseKey(encodedKey);
+    @Autowired
+    public SecretCipher(@Value("${integrations.encryption-key:}") String encodedKey,
+                        @Value("${security.jwt.token.secret-key:${JWT_SECRET_KEY:}}") String jwtSecret) {
+        SecretKeySpec parsed = parseKey(encodedKey);
+        if (parsed != null) {
+            this.key = parsed;
+        } else {
+            this.key = deriveKeyFromJwt(jwtSecret);
+        }
+    }
+
+    public SecretCipher(String encodedKey) {
+        this(encodedKey, null);
+    }
+
+    private static SecretKeySpec deriveKeyFromJwt(String jwtSecret) {
+        if (jwtSecret == null || jwtSecret.isBlank()) {
+            return null;
+        }
+        try {
+            byte[] decoded = Base64.getDecoder().decode(jwtSecret.trim());
+            if (decoded.length >= KEY_BYTES) {
+                byte[] keyBytes = new byte[KEY_BYTES];
+                System.arraycopy(decoded, 0, keyBytes, 0, KEY_BYTES);
+                return new SecretKeySpec(keyBytes, "AES");
+            }
+        } catch (IllegalArgumentException ignored) {
+            // Not base64; fall back to SHA-256 of the string
+        }
+        try {
+            MessageDigest digest = MessageDigest.getInstance("SHA-256");
+            byte[] hash = digest.digest(jwtSecret.getBytes(StandardCharsets.UTF_8));
+            return new SecretKeySpec(hash, "AES");
+        } catch (NoSuchAlgorithmException e) {
+            return null;
+        }
     }
 
     private static SecretKeySpec parseKey(String encodedKey) {

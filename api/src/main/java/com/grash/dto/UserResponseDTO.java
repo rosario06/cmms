@@ -96,4 +96,7 @@ public class UserResponseDTO {
 
     @Schema(description = "Work schedule (business hours) of the user")
     private WorkScheduleMiniDTO workSchedule;
+
+    @Schema(description = "Corporate customer linked to this user (for customer portal access)")
+    private CustomerMiniDTO customer;
 }

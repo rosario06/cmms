@@ -1,0 +1,238 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.3.xsd">
+
+    <changeSet id="1800000000-1" author="Atlas">
+        <addColumn tableName="own_user">
+            <column name="customer_id" type="BIGINT"/>
+        </addColumn>
+        <addForeignKeyConstraint baseTableName="own_user" baseColumnNames="customer_id"
+                                 constraintName="fk_own_user_customer_id"
+                                 referencedTableName="customer" referencedColumnNames="id"
+                                 onDelete="SET NULL"/>
+        <createIndex tableName="own_user" indexName="idx_own_user_customer_id">
+            <column name="customer_id"/>
+        </createIndex>
+
+        <addColumn tableName="request">
+            <column name="estimated_amount" type="DOUBLE PRECISION"/>
+            <column name="approval_status" type="VARCHAR(20)"/>
+        </addColumn>
+
+        <addColumn tableName="work_order">
+            <column name="estimated_amount" type="DOUBLE PRECISION"/>
+        </addColumn>
+
+        <addColumn tableName="work_order_aud">
+            <column name="estimated_amount" type="DOUBLE PRECISION"/>
+            <column name="estimatedAmount_mod" type="BOOLEAN"/>
+        </addColumn>
+    </changeSet>
+
+    <changeSet id="1800000000-2" author="Atlas">
+        <createTable tableName="approval_rule">
+            <column name="id" type="BIGINT"><constraints primaryKey="true" nullable="false"/></column>
+            <column name="company_id" type="BIGINT"><constraints nullable="false"/></column>
+            <column name="name" type="VARCHAR(255)"><constraints nullable="false"/></column>
+            <column name="entity_type" type="VARCHAR(30)"><constraints nullable="false"/></column>
+            <column name="min_amount_threshold" type="DOUBLE PRECISION" defaultValueNumeric="0"><constraints nullable="false"/></column>
+            <column name="priority_filter" type="VARCHAR(20)"/>
+            <column name="required_levels" type="INTEGER" defaultValueNumeric="1"><constraints nullable="false"/></column>
+            <column name="active" type="BOOLEAN" defaultValueBoolean="true"><constraints nullable="false"/></column>
+            <column name="created_at" type="TIMESTAMP"><constraints nullable="false"/></column>
+            <column name="updated_at" type="TIMESTAMP"><constraints nullable="false"/></column>
+            <column name="created_by" type="BIGINT"/>
+            <column name="updated_by" type="BIGINT"/>
+        </createTable>
+        <addForeignKeyConstraint baseTableName="approval_rule" baseColumnNames="company_id"
+                                 constraintName="fk_approval_rule_company_id"
+                                 referencedTableName="company" referencedColumnNames="id"
+                                 onDelete="CASCADE"/>
+        <createIndex tableName="approval_rule" indexName="idx_approval_rule_company_entity">
+            <column name="company_id"/>
+            <column name="entity_type"/>
+        </createIndex>
+        <createSequence sequenceName="approval_rule_seq" startValue="1" incrementBy="50"/>
+    </changeSet>
+
+    <changeSet id="1800000000-3" author="Atlas">
+        <createTable tableName="approval_step">
+            <column name="id" type="BIGINT"><constraints primaryKey="true" nullable="false"/></column>
+            <column name="company_id" type="BIGINT"><constraints nullable="false"/></column>
+            <column name="approval_rule_id" type="BIGINT"><constraints nullable="false"/></column>
+            <column name="level_order" type="INTEGER"><constraints nullable="false"/></column>
+            <column name="approver_role" type="VARCHAR(50)"/>
+            <column name="approver_user_id" type="BIGINT"/>
+            <column name="sla_hours" type="INTEGER" defaultValueNumeric="24"><constraints nullable="false"/></column>
+            <column name="created_at" type="TIMESTAMP"><constraints nullable="false"/></column>
+            <column name="updated_at" type="TIMESTAMP"><constraints nullable="false"/></column>
+            <column name="created_by" type="BIGINT"/>
+            <column name="updated_by" type="BIGINT"/>
+        </createTable>
+        <addForeignKeyConstraint baseTableName="approval_step" baseColumnNames="company_id"
+                                 constraintName="fk_approval_step_company_id"
+                                 referencedTableName="company" referencedColumnNames="id"
+                                 onDelete="CASCADE"/>
+        <addForeignKeyConstraint baseTableName="approval_step" baseColumnNames="approval_rule_id"
+                                 constraintName="fk_approval_step_rule_id"
+                                 referencedTableName="approval_rule" referencedColumnNames="id"
+                                 onDelete="CASCADE"/>
+        <addForeignKeyConstraint baseTableName="approval_step" baseColumnNames="approver_user_id"
+                                 constraintName="fk_approval_step_user_id"
+                                 referencedTableName="own_user" referencedColumnNames="id"
+                                 onDelete="SET NULL"/>
+        <createIndex tableName="approval_step" indexName="idx_approval_step_rule_level">
+            <column name="approval_rule_id"/>
+            <column name="level_order"/>
+        </createIndex>
+        <createSequence sequenceName="approval_step_seq" startValue="1" incrementBy="50"/>
+    </changeSet>
+
+    <changeSet id="1800000000-4" author="Atlas">
+        <createTable tableName="approval_request">
+            <column name="id" type="BIGINT"><constraints primaryKey="true" nullable="false"/></column>
+            <column name="company_id" type="BIGINT"><constraints nullable="false"/></column>
+            <column name="approval_rule_id" type="BIGINT"/>
+            <column name="entity_type" type="VARCHAR(30)"><constraints nullable="false"/></column>
+            <column name="entity_id" type="BIGINT"><constraints nullable="false"/></column>
+            <column name="current_level" type="INTEGER" defaultValueNumeric="1"><constraints nullable="false"/></column>
+            <column name="total_levels" type="INTEGER" defaultValueNumeric="1"><constraints nullable="false"/></column>
+            <column name="status" type="VARCHAR(20)"><constraints nullable="false"/></column>
+            <column name="requested_by_id" type="BIGINT"/>
+            <column name="customer_id" type="BIGINT"/>
+            <column name="amount" type="DOUBLE PRECISION"/>
+            <column name="notes" type="VARCHAR(2000)"/>
+            <column name="rejection_reason" type="VARCHAR(2000)"/>
+            <column name="created_at" type="TIMESTAMP"><constraints nullable="false"/></column>
+            <column name="updated_at" type="TIMESTAMP"><constraints nullable="false"/></column>
+            <column name="created_by" type="BIGINT"/>
+            <column name="updated_by" type="BIGINT"/>
+        </createTable>
+        <addForeignKeyConstraint baseTableName="approval_request" baseColumnNames="company_id"
+                                 constraintName="fk_approval_request_company_id"
+                                 referencedTableName="company" referencedColumnNames="id"
+                                 onDelete="CASCADE"/>
+        <addForeignKeyConstraint baseTableName="approval_request" baseColumnNames="approval_rule_id"
+                                 constraintName="fk_approval_request_rule_id"
+                                 referencedTableName="approval_rule" referencedColumnNames="id"
+                                 onDelete="SET NULL"/>
+        <addForeignKeyConstraint baseTableName="approval_request" baseColumnNames="requested_by_id"
+                                 constraintName="fk_approval_request_requested_by"
+                                 referencedTableName="own_user" referencedColumnNames="id"
+                                 onDelete="SET NULL"/>
+        <addForeignKeyConstraint baseTableName="approval_request" baseColumnNames="customer_id"
+                                 constraintName="fk_approval_request_customer_id"
+                                 referencedTableName="customer" referencedColumnNames="id"
+                                 onDelete="SET NULL"/>
+        <createIndex tableName="approval_request" indexName="idx_approval_request_company_status">
+            <column name="company_id"/>
+            <column name="status"/>
+        </createIndex>
+        <createIndex tableName="approval_request" indexName="idx_approval_request_entity">
+            <column name="entity_type"/>
+            <column name="entity_id"/>
+        </createIndex>
+        <createSequence sequenceName="approval_request_seq" startValue="1" incrementBy="50"/>
+    </changeSet>
+
+    <changeSet id="1800000000-5" author="Atlas">
+        <createTable tableName="approval_decision">
+            <column name="id" type="BIGINT"><constraints primaryKey="true" nullable="false"/></column>
+            <column name="company_id" type="BIGINT"><constraints nullable="false"/></column>
+            <column name="approval_request_id" type="BIGINT"><constraints nullable="false"/></column>
+            <column name="level_order" type="INTEGER"><constraints nullable="false"/></column>
+            <column name="decision" type="VARCHAR(20)"><constraints nullable="false"/></column>
+            <column name="decided_by_id" type="BIGINT"/>
+            <column name="comment" type="VARCHAR(2000)"/>
+            <column name="decided_at" type="TIMESTAMP"><constraints nullable="false"/></column>
+            <column name="created_at" type="TIMESTAMP"><constraints nullable="false"/></column>
+            <column name="updated_at" type="TIMESTAMP"><constraints nullable="false"/></column>
+            <column name="created_by" type="BIGINT"/>
+            <column name="updated_by" type="BIGINT"/>
+        </createTable>
+        <addForeignKeyConstraint baseTableName="approval_decision" baseColumnNames="company_id"
+                                 constraintName="fk_approval_decision_company_id"
+                                 referencedTableName="company" referencedColumnNames="id"
+                                 onDelete="CASCADE"/>
+        <addForeignKeyConstraint baseTableName="approval_decision" baseColumnNames="approval_request_id"
+                                 constraintName="fk_approval_decision_request_id"
+                                 referencedTableName="approval_request" referencedColumnNames="id"
+                                 onDelete="CASCADE"/>
+        <addForeignKeyConstraint baseTableName="approval_decision" baseColumnNames="decided_by_id"
+                                 constraintName="fk_approval_decision_decided_by"
+                                 referencedTableName="own_user" referencedColumnNames="id"
+                                 onDelete="SET NULL"/>
+        <createIndex tableName="approval_decision" indexName="idx_approval_decision_request">
+            <column name="approval_request_id"/>
+        </createIndex>
+        <createSequence sequenceName="approval_decision_seq" startValue="1" incrementBy="50"/>
+    </changeSet>
+
+    <changeSet id="1800000000-6" author="Atlas">
+        <createTable tableName="automation_workflow">
+            <column name="id" type="BIGINT"><constraints primaryKey="true" nullable="false"/></column>
+            <column name="company_id" type="BIGINT"><constraints nullable="false"/></column>
+            <column name="name" type="VARCHAR(255)"><constraints nullable="false"/></column>
+            <column name="description" type="VARCHAR(1000)"/>
+            <column name="trigger_event" type="VARCHAR(50)"><constraints nullable="false"/></column>
+            <column name="conditions_json" type="TEXT"/>
+            <column name="actions_json" type="TEXT"/>
+            <column name="active" type="BOOLEAN" defaultValueBoolean="true"><constraints nullable="false"/></column>
+            <column name="created_at" type="TIMESTAMP"><constraints nullable="false"/></column>
+            <column name="updated_at" type="TIMESTAMP"><constraints nullable="false"/></column>
+            <column name="created_by" type="BIGINT"/>
+            <column name="updated_by" type="BIGINT"/>
+        </createTable>
+        <addForeignKeyConstraint baseTableName="automation_workflow" baseColumnNames="company_id"
+                                 constraintName="fk_automation_workflow_company_id"
+                                 referencedTableName="company" referencedColumnNames="id"
+                                 onDelete="CASCADE"/>
+        <createIndex tableName="automation_workflow" indexName="idx_automation_workflow_company_trigger">
+            <column name="company_id"/>
+            <column name="trigger_event"/>
+            <column name="active"/>
+        </createIndex>
+        <createSequence sequenceName="automation_workflow_seq" startValue="1" incrementBy="50"/>
+    </changeSet>
+
+    <changeSet id="1800000000-7" author="Atlas">
+        <createTable tableName="automation_execution_log">
+            <column name="id" type="BIGINT"><constraints primaryKey="true" nullable="false"/></column>
+            <column name="company_id" type="BIGINT"><constraints nullable="false"/></column>
+            <column name="workflow_id" type="BIGINT"><constraints nullable="false"/></column>
+            <column name="trigger_entity_id" type="BIGINT"/>
+            <column name="status" type="VARCHAR(20)"><constraints nullable="false"/></column>
+            <column name="executed_actions_summary" type="VARCHAR(2000)"/>
+            <column name="error_message" type="VARCHAR(2000)"/>
+            <column name="executed_at" type="TIMESTAMP"><constraints nullable="false"/></column>
+            <column name="created_at" type="TIMESTAMP"><constraints nullable="false"/></column>
+            <column name="updated_at" type="TIMESTAMP"><constraints nullable="false"/></column>
+            <column name="created_by" type="BIGINT"/>
+            <column name="updated_by" type="BIGINT"/>
+        </createTable>
+        <addForeignKeyConstraint baseTableName="automation_execution_log" baseColumnNames="company_id"
+                                 constraintName="fk_automation_log_company_id"
+                                 referencedTableName="company" referencedColumnNames="id"
+                                 onDelete="CASCADE"/>
+        <addForeignKeyConstraint baseTableName="automation_execution_log" baseColumnNames="workflow_id"
+                                 constraintName="fk_automation_log_workflow_id"
+                                 referencedTableName="automation_workflow" referencedColumnNames="id"
+                                 onDelete="CASCADE"/>
+        <createIndex tableName="automation_execution_log" indexName="idx_automation_log_company_executed">
+            <column name="company_id"/>
+            <column name="executed_at"/>
+        </createIndex>
+        <createSequence sequenceName="automation_execution_log_seq" startValue="1" incrementBy="50"/>
+    </changeSet>
+
+    <changeSet id="1800000000-8" author="Atlas">
+        <renameColumn tableName="work_order_aud"
+                      oldColumnName="estimatedAmount_mod"
+                      newColumnName="estimated_amount_mod"
+                      columnDataType="BOOLEAN"/>
+    </changeSet>
+
+</databaseChangeLog>

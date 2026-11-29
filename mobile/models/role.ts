@@ -63,6 +63,7 @@ export type RoleCode =
   | 'LIMITED_TECHNICIAN'
   | 'VIEW_ONLY'
   | 'REQUESTER'
+  | 'CUSTOMER_PORTAL'
   | 'USER_CREATED';
 
 export interface Role {

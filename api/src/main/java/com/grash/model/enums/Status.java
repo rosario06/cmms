@@ -7,7 +7,8 @@ public enum Status {
     OPEN(Arrays.asList("Open", "Ouvert")),
     IN_PROGRESS(Arrays.asList("IN_PROGRESS", "In Progress", "En cours")),
     ON_HOLD(Arrays.asList("ON_HOLD", "On hold", "En pause")),
-    COMPLETE(Arrays.asList("Complete", "Terminé"));
+    COMPLETE(Arrays.asList("Complete", "Terminé")),
+    EN_ROUTE(Arrays.asList("EN_ROUTE", "En Route", "En camino"));
 
     private final List<String> strings;
 

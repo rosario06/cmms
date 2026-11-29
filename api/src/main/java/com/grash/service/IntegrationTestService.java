@@ -4,6 +4,7 @@ import com.fasterxml.jackson.databind.JsonNode;
 import com.grash.dto.integration.IntegrationTestResultDTO;
 import com.grash.exception.CustomException;
 import com.grash.model.IntegrationConfig;
+import com.grash.model.enums.MapsProvider;
 import com.grash.model.enums.PaymentEnvironment;
 import com.grash.utils.IntegrationHttp;
 import com.grash.utils.SecretCipher;
@@ -36,6 +37,7 @@ public class IntegrationTestService {
 
     static final String GOOGLE_GEOCODE_URL = "https://maps.googleapis.com/maps/api/geocode/json";
     static final String MAPBOX_GEOCODE_URL = "https://api.mapbox.com/geocoding/v5/mapbox.places/{query}.json";
+    static final String OSM_NOMINATIM_URL = "https://nominatim.openstreetmap.org/search";
     static final String STRIPE_BALANCE_URL = "https://api.stripe.com/v1/balance";
     static final String PAYPAL_SANDBOX_TOKEN_URL = "https://api-m.sandbox.paypal.com/v1/oauth2/token";
     static final String PAYPAL_LIVE_TOKEN_URL = "https://api-m.paypal.com/v1/oauth2/token";
@@ -54,7 +56,21 @@ public class IntegrationTestService {
     // ---------------------------------------------------------------- maps
 
     public IntegrationTestResultDTO testMaps(IntegrationConfig config) {
-        if (config.getMapsProvider() == null || isBlank(config.getMapsApiKeyEnc())) {
+        if (config.getMapsProvider() == null) {
+            return fail("Configura el proveedor de mapas antes de probar.");
+        }
+        if (config.getMapsProvider() == MapsProvider.OPENSTREETMAP) {
+            try {
+                return testOpenStreetMap();
+            } catch (RestClientException e) {
+                log.warn("OpenStreetMap connection test failed: {}", e.getClass().getSimpleName());
+                return fail(NETWORK_ERROR);
+            } catch (RuntimeException e) {
+                log.warn("OpenStreetMap connection test failed: {}", e.getClass().getSimpleName());
+                return fail("Error inesperado al probar la conexión.");
+            }
+        }
+        if (isBlank(config.getMapsApiKeyEnc())) {
             return fail("Configura el proveedor y la API key de mapas antes de probar.");
         }
         String apiKey;
@@ -67,6 +83,7 @@ public class IntegrationTestService {
             return switch (config.getMapsProvider()) {
                 case GOOGLE_MAPS -> testGoogleMaps(apiKey);
                 case MAPBOX -> testMapbox(apiKey);
+                case OPENSTREETMAP -> testOpenStreetMap();
             };
         } catch (RestClientException e) {
             log.warn("Maps connection test failed: {}", e.getClass().getSimpleName());
@@ -75,6 +92,22 @@ public class IntegrationTestService {
             log.warn("Maps connection test failed: {}", e.getClass().getSimpleName());
             return fail("Error inesperado al probar la conexión.");
         }
+    }
+
+    private IntegrationTestResultDTO testOpenStreetMap() {
+        URI uri = UriComponentsBuilder.fromUriString(OSM_NOMINATIM_URL)
+                .queryParam("q", "{query}")
+                .queryParam("format", "json")
+                .queryParam("limit", "1")
+                .encode().buildAndExpand(TEST_ADDRESS).toUri();
+        HttpHeaders headers = new HttpHeaders();
+        headers.set(HttpHeaders.USER_AGENT, "Atlas-CMMS/1.0");
+        ResponseEntity<String> response = restTemplate.exchange(uri, HttpMethod.GET, new HttpEntity<>(headers),
+                String.class);
+        if (response.getStatusCode().is2xxSuccessful()) {
+            return ok("Conexión con OpenStreetMap (Nominatim) correcta — gratuito, sin API key.");
+        }
+        return fail("OpenStreetMap respondió con un error (HTTP " + response.getStatusCode().value() + ").");
     }
 
     private IntegrationTestResultDTO testGoogleMaps(String apiKey) {

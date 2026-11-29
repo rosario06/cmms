@@ -148,6 +148,14 @@ const WorkSchedules = Loader(
 );
 const CostCenters = Loader(lazy(() => import('../content/own/CostCenters')));
 const Invoices = Loader(lazy(() => import('../content/own/Invoices')));
+const Approvals = Loader(lazy(() => import('../content/own/Approvals')));
+const AutomationsSettings = Loader(
+  lazy(() => import('../content/own/Settings/Features/Automations'))
+);
+const Marketplace = Loader(lazy(() => import('../content/own/Marketplace')));
+const MarketplaceFinance = Loader(
+  lazy(() => import('../content/own/MarketplaceFinance'))
+);
 
 const VendorsAndCustomers = Loader(
   lazy(() => import('../content/own/VendorsAndCustomers'))
@@ -257,6 +265,10 @@ const appRoutes = [
       {
         path: 'checklists',
         element: <ChecklistsSettings />
+      },
+      {
+        path: 'automations',
+        element: <AutomationsSettings />
       },
       {
         path: 'integrations',
@@ -398,6 +410,18 @@ const appRoutes = [
   {
     path: 'invoices',
     children: [{ path: '', element: <Invoices /> }]
+  },
+  {
+    path: 'approvals',
+    children: [{ path: '', element: <Approvals /> }]
+  },
+  {
+    path: 'marketplace',
+    children: [{ path: '', element: <Marketplace /> }]
+  },
+  {
+    path: 'marketplace-finance',
+    children: [{ path: '', element: <MarketplaceFinance /> }]
   },
   {
     path: 'inventory',

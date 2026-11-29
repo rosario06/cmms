@@ -6,7 +6,7 @@ export interface IotIntegration {
   ingestUrl: string;
 }
 
-export type MapsProvider = 'GOOGLE_MAPS' | 'MAPBOX';
+export type MapsProvider = 'GOOGLE_MAPS' | 'MAPBOX' | 'OPENSTREETMAP';
 
 export interface MapsIntegration {
   enabled: boolean;

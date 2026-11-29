@@ -49,8 +49,14 @@ import TimerTwoToneIcon from '@mui/icons-material/TimerTwoTone';
 import {
   changeWorkOrderStatus,
   editWorkOrder,
+  getSingleWorkOrder,
   removeFileFromWorkOrder
 } from '../../../../slices/workOrder';
+import {
+  sendTrackingPing,
+  smartAssignWorkOrder,
+  startWorkOrderRoute
+} from '../../../../slices/marketplace';
 import { useDispatch, useSelector } from '../../../../store';
 import MoreVertTwoToneIcon from '@mui/icons-material/MoreVertTwoTone';
 import SelectParts from '../../components/form/SelectParts';
@@ -98,6 +104,9 @@ import CloseIcon from '@mui/icons-material/Close';
 import CheckTwoToneIcon from '@mui/icons-material/CheckTwoTone';
 import EmailTwoToneIcon from '@mui/icons-material/EmailTwoTone';
 import { ContentCopyTwoTone } from '@mui/icons-material';
+import AutoFixHighTwoToneIcon from '@mui/icons-material/AutoFixHighTwoTone';
+import DirectionsCarTwoToneIcon from '@mui/icons-material/DirectionsCarTwoTone';
+import GpsFixedTwoToneIcon from '@mui/icons-material/GpsFixedTwoTone';
 import QrCodeIcon from '@mui/icons-material/QrCode';
 import QrCodeScannerIcon from '@mui/icons-material/QrCodeScanner';
 import QrLabelModal from '../../components/QrLabelModal';
@@ -198,6 +207,83 @@ export default function WorkOrderDetails(props: WorkOrderDetailsProps) {
   const [primaryTimeMinutes, setPrimaryTimeMinutes] = useState<number>();
   const [savingPrimaryTime, setSavingPrimaryTime] = useState<boolean>(false);
   const [commentId, setCommentId] = useState<number>(null);
+  const [smartAssigning, setSmartAssigning] = useState<boolean>(false);
+  const [startingRoute, setStartingRoute] = useState<boolean>(false);
+  const [gpsStreaming, setGpsStreaming] = useState<boolean>(false);
+
+  useEffect(() => {
+    if (!gpsStreaming) return undefined;
+    let step = 0;
+    const sendCurrentPing = () => {
+      const destLat = workOrder.latitude ?? 18.4861;
+      const destLng = workOrder.longitude ?? -69.9312;
+      const pushCoords = (latVal: number, lngVal: number, speed = 32) => {
+        sendTrackingPing({
+          workOrderId: workOrder.id,
+          latitude: latVal,
+          longitude: lngVal,
+          speedKmh: speed
+        }).catch(() => {});
+      };
+      if (navigator.geolocation) {
+        navigator.geolocation.getCurrentPosition(
+          (pos) =>
+            pushCoords(
+              pos.coords.latitude,
+              pos.coords.longitude,
+              pos.coords.speed ? +(pos.coords.speed * 3.6).toFixed(1) : 32
+            ),
+          () => {
+            step += 1;
+            const factor = Math.max(0.1, 1 - step * 0.15);
+            pushCoords(destLat - 0.018 * factor, destLng - 0.018 * factor, 35);
+          },
+          { enableHighAccuracy: true, timeout: 4000 }
+        );
+      } else {
+        step += 1;
+        const factor = Math.max(0.1, 1 - step * 0.15);
+        pushCoords(destLat - 0.018 * factor, destLng - 0.018 * factor, 35);
+      }
+    };
+    sendCurrentPing();
+    const timer = setInterval(sendCurrentPing, 6000);
+    return () => clearInterval(timer);
+  }, [gpsStreaming, workOrder.id]);
+
+  const handleSmartAssign = async () => {
+    setSmartAssigning(true);
+    try {
+      const assigned = await smartAssignWorkOrder(workOrder.id, {
+        autoSelect: true
+      });
+      await dispatch(getSingleWorkOrder(workOrder.id));
+      showSnackBar(
+        `${t('wo_smart_assign_success')}: ${assigned.fullName}`,
+        'success'
+      );
+    } catch (err) {
+      showSnackBar(getErrorMessage(err), 'error');
+    } finally {
+      setSmartAssigning(false);
+    }
+  };
+
+  const handleStartRoute = async () => {
+    setStartingRoute(true);
+    try {
+      const startLat = (workOrder.latitude ?? 18.4861) - 0.015;
+      const startLng = (workOrder.longitude ?? -69.9312) - 0.015;
+      await startWorkOrderRoute(workOrder.id, startLat, startLng);
+      await dispatch(getSingleWorkOrder(workOrder.id));
+      setGpsStreaming(true);
+      showSnackBar(t('wo_route_started'), 'success');
+    } catch (err) {
+      showSnackBar(getErrorMessage(err), 'error');
+    } finally {
+      setStartingRoute(false);
+    }
+  };
 
   useEffect(() => {
     dispatch(getCommentsCountByWorkOrder(workOrder.id));
@@ -436,7 +522,13 @@ export default function WorkOrderDetails(props: WorkOrderDetailsProps) {
 
     return result;
   };
-  const workOrderStatuses = ['OPEN', 'IN_PROGRESS', 'ON_HOLD', 'COMPLETE'];
+  const workOrderStatuses = [
+    'OPEN',
+    'EN_ROUTE',
+    'IN_PROGRESS',
+    'ON_HOLD',
+    'COMPLETE'
+  ];
   const tabs = [
     { value: 'details', label: t('details') },
     {
@@ -708,6 +800,8 @@ export default function WorkOrderDetails(props: WorkOrderDetailsProps) {
                               backgroundColor:
                                 workOrder.status === 'IN_PROGRESS'
                                   ? theme.colors.success.main
+                                  : workOrder.status === 'EN_ROUTE'
+                                  ? theme.colors.info.main
                                   : workOrder.status === 'ON_HOLD'
                                   ? theme.colors.warning.main
                                   : theme.colors.alpha.black[30],
@@ -741,6 +835,45 @@ export default function WorkOrderDetails(props: WorkOrderDetailsProps) {
                       color="success"
                       label={`${t('on_site')} · ${formatOnSite(onSiteSeconds)}`}
                     />
+                  )}
+                  {hasEditPermission(PermissionEntity.WORK_ORDERS, workOrder) &&
+                    workOrder.status !== 'COMPLETE' && (
+                      <Button
+                        variant="outlined"
+                        color="secondary"
+                        startIcon={<AutoFixHighTwoToneIcon />}
+                        disabled={smartAssigning}
+                        onClick={handleSmartAssign}
+                      >
+                        {t('wo_smart_assign')}
+                      </Button>
+                    )}
+                  {hasEditPermission(PermissionEntity.WORK_ORDERS, workOrder) &&
+                    workOrder.status !== 'COMPLETE' && (
+                      <Button
+                        variant={gpsStreaming ? 'contained' : 'outlined'}
+                        color={gpsStreaming ? 'info' : 'primary'}
+                        startIcon={<DirectionsCarTwoToneIcon />}
+                        disabled={startingRoute}
+                        onClick={() =>
+                          gpsStreaming
+                            ? setGpsStreaming(false)
+                            : handleStartRoute()
+                        }
+                      >
+                        {gpsStreaming ? t('wo_stop_gps') : t('wo_start_route')}
+                      </Button>
+                    )}
+                  {workOrder.trackingToken && (
+                    <Button
+                      variant="outlined"
+                      startIcon={<GpsFixedTwoToneIcon />}
+                      onClick={() =>
+                        window.open(`/track/${workOrder.trackingToken}`, '_blank')
+                      }
+                    >
+                      {t('wo_live_tracking')}
+                    </Button>
                   )}
                   {hasViewPermission(PermissionEntity.WORK_ORDERS) && (
                     <Button

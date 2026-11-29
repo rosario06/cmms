@@ -166,8 +166,8 @@ export default function AssetDetails({
       <ListField
         values={asset?.teams}
         label={t('teams')}
-        getHref={(team: Team) => getTeamUrl(team.id)}
-        getValueLabel={(team: Team) => team.name}
+        getHref={(team: { id: number; name: string }) => getTeamUrl(team.id)}
+        getValueLabel={(team: { id: number; name: string }) => team.name}
       />
     </ScrollView>
   );

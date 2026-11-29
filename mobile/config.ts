@@ -5,9 +5,15 @@ export const googleMapsConfig = {
   apiKey: process.env.GOOGLE_KEY
 };
 
-// Default API URL from Expo config
-const defaultApiUrl = Constants.expoConfig.extra.API_URL;
+// Default API URL: EXPO_PUBLIC_API_URL -> Expo config extra.API_URL -> production kelocode.com/api
+const defaultApiUrl =
+  process.env.EXPO_PUBLIC_API_URL ||
+  Constants.expoConfig?.extra?.API_URL ||
+  'https://kelocode.com/api';
 export const IS_LOCALHOST = false;
+
+export const getDefaultApiUrl = (): string =>
+  defaultApiUrl.endsWith('/') ? defaultApiUrl : defaultApiUrl + '/';
 
 // Function to get the API URL (either custom or default)
 export const getApiUrl = async (): Promise<string> => {
@@ -20,7 +26,6 @@ export const getApiUrl = async (): Promise<string> => {
     return rawApiUrl.endsWith('/') ? rawApiUrl : rawApiUrl + '/';
   } catch (error) {
     // Fallback to default URL if there's an error
-    const rawApiUrl = defaultApiUrl;
-    return rawApiUrl.endsWith('/') ? rawApiUrl : rawApiUrl + '/';
+    return getDefaultApiUrl();
   }
 };

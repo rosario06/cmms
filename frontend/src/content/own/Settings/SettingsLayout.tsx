@@ -17,6 +17,7 @@ function SettingsLayout() {
     { value: 'features', label: t('features') },
     { value: 'roles', label: t('roles') },
     { value: 'checklists', label: t('checklists') },
+    { value: 'automations', label: t('automations_title') },
     { value: 'integrations', label: t('integrations') }
   ];
 

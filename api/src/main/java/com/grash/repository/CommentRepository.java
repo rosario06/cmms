@@ -12,4 +12,6 @@ public interface CommentRepository extends JpaRepository<Comment, Long>,
 
     @Query("SELECT COUNT(c) FROM Comment c WHERE c.workOrder.id = :workOrderId AND c.files IS NOT EMPTY")
     long countByWorkOrderIdWithFiles(Long workOrderId);
+
+    java.util.List<Comment> findByWorkOrder_IdOrderByCreatedAtAsc(Long workOrderId);
 }

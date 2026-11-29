@@ -59,6 +59,7 @@
     "formik-mui": "4.0.0-alpha.3",
     "formik-mui-lab": "1.0.0-alpha.3",
     "history": "5.3.0",
+    "html5-qrcode": "^2.3.8",
     "i18next": "^21.9.2",
     "i18next-browser-languagedetector": "^8.2.0",
     "i18next-http-backend": "^3.0.2",

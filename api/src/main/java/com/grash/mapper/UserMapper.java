@@ -8,10 +8,11 @@ import org.mapstruct.*;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Lazy;
 
-@Mapper(componentModel = "spring", uses = {SuperAccountRelationMapper.class, FileMapper.class, WorkScheduleMapper.class})
+@Mapper(componentModel = "spring", uses = {SuperAccountRelationMapper.class, FileMapper.class, WorkScheduleMapper.class, CustomerMapper.class})
 public abstract class UserMapper {
-    // the work schedule is validated against the company and set by UserService
+    // the work schedule and customer are validated against the company and set by UserService
     @Mapping(target = "workSchedule", ignore = true)
+    @Mapping(target = "customer", ignore = true)
     public abstract User updateUser(@MappingTarget User entity, UserPatchDTO dto);
 
     @Lazy

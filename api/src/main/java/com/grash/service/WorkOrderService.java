@@ -122,6 +122,12 @@ public class WorkOrderService {
     @Autowired
     @Lazy
     private SlaTrackingService slaTrackingService;
+    @Autowired(required = false)
+    @Lazy
+    private ApprovalService approvalService;
+    @Autowired(required = false)
+    @Lazy
+    private AutomationEngineService automationEngineService;
     // field injection on purpose (constructor unchanged); null when built by hand in unit tests
     @Autowired
     @Lazy
@@ -148,6 +154,17 @@ public class WorkOrderService {
         workOrder.setCompletedOn(null);
         workOrder.setSignature(null);
         workOrder.setArchived(false);
+        if (workOrder.getTrackingToken() == null || workOrder.getTrackingToken().isBlank()) {
+            workOrder.setTrackingToken("TRK-" + UUID.randomUUID().toString().replace("-", "").substring(0, 12).toUpperCase(Locale.ROOT));
+        }
+        if (workOrder.getTrackingStatus() == null && workOrder.getPrimaryUser() != null) {
+            workOrder.setTrackingStatus(WorkOrderTrackingStatus.ASSIGNED);
+        }
+        if (workOrder.getLocation() != null) {
+            if (workOrder.getLatitude() == null) workOrder.setLatitude(workOrder.getLocation().getLatitude());
+            if (workOrder.getLongitude() == null) workOrder.setLongitude(workOrder.getLocation().getLongitude());
+            if (workOrder.getAddress() == null) workOrder.setAddress(workOrder.getLocation().getAddress());
+        }
         // SLA, contract consumption and financial fields are computed by the server, never taken from the request
         workOrder.setSlaPolicy(null);
         workOrder.setSlaFirstResponseDueAt(null);
@@ -180,7 +197,32 @@ public class WorkOrderService {
         webhookDispatchService.dispatchWebhook(company, WebhookEvent.NEW_WORK_ORDER, webhookPayload,
                 "newWorkOrder", serializedWorkOrder, null, null, null, null, null);
         publishCreatedEvents(savedWorkOrder);
-        return savedWorkOrder;
+        WorkOrder resultWorkOrder = savedWorkOrder;
+        if (approvalService != null && savedWorkOrder.getParentRequest() == null) {
+            double amount = savedWorkOrder.getEstimatedAmount() == null ? 0 : savedWorkOrder.getEstimatedAmount();
+            User requester = findUserForEvent(savedWorkOrder.getCreatedBy());
+            Customer firstCustomer = savedWorkOrder.getCustomers() != null && !savedWorkOrder.getCustomers().isEmpty()
+                    ? savedWorkOrder.getCustomers().get(0) : null;
+            Optional<ApprovalRequest> approval = approvalService.evaluateAndTrigger(
+                    ApprovalEntityType.WORK_ORDER,
+                    savedWorkOrder.getId(),
+                    amount,
+                    savedWorkOrder.getPriority(),
+                    requester,
+                    firstCustomer,
+                    company,
+                    savedWorkOrder.getTitle()
+            );
+            if (approval.isPresent()) {
+                savedWorkOrder.setStatus(Status.ON_HOLD);
+                resultWorkOrder = workOrderRepository.save(savedWorkOrder);
+            }
+        }
+        if (automationEngineService != null) {
+            automationEngineService.trigger(AutomationTriggerEvent.WORK_ORDER_CREATED,
+                    company, resultWorkOrder.getId(), buildAutomationContext(resultWorkOrder));
+        }
+        return resultWorkOrder;
     }
 
     /**
@@ -295,6 +337,19 @@ public class WorkOrderService {
         } catch (Exception e) {
             log.warn("Could not publish work order completed event: {}", e.getClass().getSimpleName());
         }
+    }
+
+    private Map<String, String> buildAutomationContext(WorkOrder wo) {
+        Map<String, String> ctx = new HashMap<>();
+        ctx.put("workOrderId", String.valueOf(wo.getId()));
+        ctx.put("title", wo.getTitle() == null ? "" : wo.getTitle());
+        ctx.put("priority", wo.getPriority() == null ? "" : wo.getPriority().name());
+        ctx.put("status", wo.getStatus() == null ? "" : wo.getStatus().name());
+        ctx.put("locationId", wo.getLocation() == null ? "" : String.valueOf(wo.getLocation().getId()));
+        ctx.put("assetId", wo.getAsset() == null ? "" : String.valueOf(wo.getAsset().getId()));
+        ctx.put("categoryId", wo.getCategory() == null ? "" : String.valueOf(wo.getCategory().getId()));
+        ctx.put("slaStatus", wo.getSlaStatus() == null ? "" : wo.getSlaStatus().name());
+        return ctx;
     }
 
     private User findUserForEvent(Long userId) {
@@ -1027,6 +1082,11 @@ public class WorkOrderService {
         WorkOrder mutableWO = findById(id).get(); // fresh managed copy
 
         if (dto.getStatus() == null) throw new CustomException("Status can't be null", HttpStatus.NOT_ACCEPTABLE);
+        if ((dto.getStatus() == Status.IN_PROGRESS || dto.getStatus() == Status.COMPLETE)
+                && approvalService != null
+                && approvalService.isBlockedByApproval(ApprovalEntityType.WORK_ORDER, mutableWO.getId())) {
+            throw new CustomException("Work order is pending multilevel approval", HttpStatus.NOT_ACCEPTABLE);
+        }
         if (mutableWO.getFirstTimeToReact() == null && !dto.getStatus().equals(Status.ON_HOLD))
             mutableWO.setFirstTimeToReact(new Date());
         Status savedWorkOrderStatusBefore = mutableWO.getStatus();
@@ -1087,6 +1147,10 @@ public class WorkOrderService {
                                 user.getCompany().getId());
                 workflows.forEach(workflow -> workflowService.runWorkOrder(workflow, patchedWorkOrder));
                 publishCompletedEvent(patchedWorkOrder);
+                if (automationEngineService != null) {
+                    automationEngineService.trigger(AutomationTriggerEvent.WORK_ORDER_COMPLETED,
+                            user.getCompany(), patchedWorkOrder.getId(), buildAutomationContext(patchedWorkOrder));
+                }
 
                 if ("ios".equalsIgnoreCase(platform) || "android".equalsIgnoreCase(platform)) {
                     reviewEligibilityService.incrementWorkOrder(reviewEligibilityService.getOrCreate(user));

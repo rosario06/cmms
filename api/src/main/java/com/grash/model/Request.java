@@ -50,6 +50,26 @@ public class Request extends WorkOrderBase {
     @Schema(description = "Contact information of the person who submitted the request")
     private String contact;
 
+    @Column(length = 255)
+    @Schema(description = "Full name of the reporter submitting the request")
+    private String reporterName;
+
+    @Column(length = 255)
+    @Schema(description = "Email address of the reporter submitting the request")
+    private String reporterEmail;
+
+    @Column(length = 100)
+    @Schema(description = "Phone number of the reporter submitting the request")
+    private String reporterPhone;
+
+    @Schema(description = "Estimated quote/budget amount for multilevel approval")
+    private Double estimatedAmount;
+
+    @Enumerated(EnumType.STRING)
+    @Column(length = 20)
+    @Schema(description = "Multilevel approval status when an approval rule applies")
+    private com.grash.model.enums.ApprovalStatus approvalStatus;
+
     @OneToMany(mappedBy = "request", cascade = CascadeType.ALL, orphanRemoval = true)
     @ArraySchema(schema = @Schema(implementation = IdDTO.class))
     @Schema(description = "Custom fields", accessMode = Schema.AccessMode.READ_ONLY)

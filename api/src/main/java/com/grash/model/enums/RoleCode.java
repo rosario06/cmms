@@ -8,4 +8,5 @@ public enum RoleCode {
     VIEW_ONLY,
     REQUESTER,
     USER_CREATED,
+    CUSTOMER_PORTAL
 }

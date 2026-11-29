@@ -14,6 +14,7 @@ export default interface Asset extends Audit {
   name: string;
   description: string;
   customId: string;
+  publicQrCode?: string;
 }
 
 export const assetStatuses = [
@@ -59,6 +60,7 @@ export interface AssetDTO extends Audit {
   power: string;
   manufacturer: string;
   customId: string;
+  publicQrCode?: string;
   customFieldValues: CustomFieldValue[];
 }
 export interface AssetRow extends AssetDTO {
@@ -71,6 +73,7 @@ export interface AssetMiniDTO {
   id: number;
   name: string;
   customId: string;
+  publicQrCode?: string;
   locationId: number;
   parentId: number;
 }

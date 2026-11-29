@@ -65,6 +65,14 @@ public class RequestService {
     private final LocationFilterService locationFilterService;
     private WorkflowService workflowService;
 
+    @Autowired(required = false)
+    @Lazy
+    private ApprovalService approvalService;
+
+    @Autowired(required = false)
+    @Lazy
+    private AutomationEngineService automationEngineService;
+
     @Value("${frontend.url}")
     private String frontendUrl;
 
@@ -318,6 +326,24 @@ public class RequestService {
         if (user.getRole().getCreatePermissions().contains(PermissionEntity.REQUESTS)) {
             Request createdRequest = create(requestReq, user.getCompany());
             onRequestCreation(createdRequest, user.getCompany(), user.getFullName());
+            if (approvalService != null) {
+                double amount = createdRequest.getEstimatedAmount() == null ? 0 : createdRequest.getEstimatedAmount();
+                Customer customer = user.getCustomer();
+                Optional<ApprovalRequest> approval = approvalService.evaluateAndTrigger(
+                        ApprovalEntityType.REQUEST,
+                        createdRequest.getId(),
+                        amount,
+                        createdRequest.getPriority(),
+                        user,
+                        customer,
+                        user.getCompany(),
+                        createdRequest.getTitle()
+                );
+                if (approval.isPresent()) {
+                    createdRequest.setApprovalStatus(ApprovalStatus.PENDING);
+                    createdRequest = requestRepository.save(createdRequest);
+                }
+            }
             return createdRequest;
         } else throw new CustomException("Access denied", HttpStatus.FORBIDDEN);
     }
@@ -394,6 +420,9 @@ public class RequestService {
                 }
                 throw new CustomException("Request is already approved", HttpStatus.NOT_ACCEPTABLE);
             }
+            if (approvalService != null && approvalService.isBlockedByApproval(ApprovalEntityType.REQUEST, savedRequest.getId())) {
+                throw new CustomException("Request is pending multilevel approval", HttpStatus.NOT_ACCEPTABLE);
+            }
             if (runWorkflows) {
                 Collection<Workflow> workflows =
                         workflowService.findByMainConditionAndCompany(WFMainCondition.REQUEST_APPROVED,
@@ -447,6 +476,18 @@ public class RequestService {
                             .toArray(String[]::new), title, mailVariables, "approved-request.html",
                     Helper.getLocale(user),
                     null);
+
+            if (automationEngineService != null) {
+                Map<String, String> ctx = new HashMap<>();
+                ctx.put("priority", savedRequest.getPriority() == null ? "" : savedRequest.getPriority().name());
+                ctx.put("title", savedRequest.getTitle() == null ? "" : savedRequest.getTitle());
+                ctx.put("workOrderId", String.valueOf(createdWorkOrder.getId()));
+                ctx.put("locationId", savedRequest.getLocation() == null ? "" : String.valueOf(savedRequest.getLocation().getId()));
+                ctx.put("assetId", savedRequest.getAsset() == null ? "" : String.valueOf(savedRequest.getAsset().getId()));
+                ctx.put("categoryId", savedRequest.getCategory() == null ? "" : String.valueOf(savedRequest.getCategory().getId()));
+                automationEngineService.trigger(AutomationTriggerEvent.REQUEST_APPROVED,
+                        user.getCompany(), savedRequest.getId(), ctx);
+            }
 
             return createdWorkOrder;
         } else throw new CustomException("Request not found", HttpStatus.NOT_FOUND);
@@ -547,6 +588,40 @@ public class RequestService {
                 workflowService.findByMainConditionAndCompany(WFMainCondition.REQUEST_CREATED,
                         company.getId());
         workflows.forEach(workflow -> workflowService.runRequest(workflow, createdRequest));
+    }
+
+    @Transactional
+    public Request notifyAndTriggerAfterQrCreate(Request savedRequest, Company company, String reporterName,
+                                                 User authenticatedUser, Customer customer) {
+        Map<String, Object> webhookPayload = new HashMap<>();
+        webhookPayload.put("requestId", savedRequest.getId());
+        Object serializedRequest = requestMapper.toShowDto(savedRequest);
+        webhookDispatchService.dispatchWebhook(company, WebhookEvent.NEW_REQUEST, webhookPayload,
+                "newRequest", serializedRequest, null, null, null, null, null);
+
+        onRequestCreation(savedRequest, company,
+                (reporterName == null || reporterName.isBlank())
+                        ? messageSource.getMessage("someone", null, Helper.getLocale(company))
+                        : reporterName);
+
+        if (approvalService != null) {
+            double amount = savedRequest.getEstimatedAmount() == null ? 0 : savedRequest.getEstimatedAmount();
+            Optional<ApprovalRequest> approval = approvalService.evaluateAndTrigger(
+                    ApprovalEntityType.REQUEST,
+                    savedRequest.getId(),
+                    amount,
+                    savedRequest.getPriority(),
+                    authenticatedUser,
+                    customer,
+                    company,
+                    savedRequest.getTitle()
+            );
+            if (approval.isPresent()) {
+                savedRequest.setApprovalStatus(ApprovalStatus.PENDING);
+                savedRequest = requestRepository.save(savedRequest);
+            }
+        }
+        return savedRequest;
     }
 }
 

@@ -1,0 +1,189 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.3.xsd">
+
+    <changeSet id="2200000000-1" author="Atlas">
+        <addColumn tableName="work_order">
+            <column name="latitude" type="DOUBLE PRECISION"/>
+            <column name="longitude" type="DOUBLE PRECISION"/>
+            <column name="address" type="VARCHAR(500)"/>
+            <column name="tracking_token" type="VARCHAR(64)"/>
+            <column name="tracking_status" type="VARCHAR(30)"/>
+        </addColumn>
+        <sql>UPDATE work_order SET tracking_token = 'TRK-' || LPAD(CAST(id AS VARCHAR), 8, '0') WHERE tracking_token IS NULL;</sql>
+        <addUniqueConstraint tableName="work_order" columnNames="tracking_token" constraintName="uk_work_order_tracking_token"/>
+        <createIndex tableName="work_order" indexName="idx_work_order_tracking_token">
+            <column name="tracking_token"/>
+        </createIndex>
+    </changeSet>
+
+    <changeSet id="2200000000-2" author="Atlas">
+        <createTable tableName="technician_profile">
+            <column name="id" type="BIGINT"><constraints primaryKey="true" nullable="false"/></column>
+            <column name="company_id" type="BIGINT"><constraints nullable="false"/></column>
+            <column name="user_id" type="BIGINT"><constraints nullable="false"/></column>
+            <column name="is_marketplace_verified" type="BOOLEAN" defaultValueBoolean="false"><constraints nullable="false"/></column>
+            <column name="availability_status" type="VARCHAR(20)" defaultValue="ONLINE"><constraints nullable="false"/></column>
+            <column name="current_lat" type="DOUBLE PRECISION"/>
+            <column name="current_lng" type="DOUBLE PRECISION"/>
+            <column name="last_location_updated_at" type="TIMESTAMP"/>
+            <column name="service_radius_km" type="DOUBLE PRECISION" defaultValueNumeric="25"><constraints nullable="false"/></column>
+            <column name="hourly_rate" type="DOUBLE PRECISION" defaultValueNumeric="0"><constraints nullable="false"/></column>
+            <column name="specialties_json" type="TEXT"/>
+            <column name="average_rating" type="DOUBLE PRECISION" defaultValueNumeric="5.0"><constraints nullable="false"/></column>
+            <column name="completed_jobs_count" type="INTEGER" defaultValueNumeric="0"><constraints nullable="false"/></column>
+            <column name="bio" type="VARCHAR(2000)"/>
+            <column name="created_at" type="TIMESTAMP"><constraints nullable="false"/></column>
+            <column name="updated_at" type="TIMESTAMP"><constraints nullable="false"/></column>
+            <column name="created_by" type="BIGINT"/>
+            <column name="updated_by" type="BIGINT"/>
+        </createTable>
+        <addForeignKeyConstraint baseTableName="technician_profile" baseColumnNames="company_id"
+                                 constraintName="fk_tech_profile_company_id"
+                                 referencedTableName="company" referencedColumnNames="id"
+                                 onDelete="CASCADE"/>
+        <addForeignKeyConstraint baseTableName="technician_profile" baseColumnNames="user_id"
+                                 constraintName="fk_tech_profile_user_id"
+                                 referencedTableName="own_user" referencedColumnNames="id"
+                                 onDelete="CASCADE"/>
+        <addUniqueConstraint tableName="technician_profile" columnNames="user_id" constraintName="uk_tech_profile_user_id"/>
+        <createIndex tableName="technician_profile" indexName="idx_tech_profile_company_avail">
+            <column name="company_id"/>
+            <column name="availability_status"/>
+        </createIndex>
+        <createSequence sequenceName="technician_profile_seq" startValue="1" incrementBy="50"/>
+    </changeSet>
+
+    <changeSet id="2200000000-3" author="Atlas">
+        <createTable tableName="technician_location_ping">
+            <column name="id" type="BIGINT"><constraints primaryKey="true" nullable="false"/></column>
+            <column name="company_id" type="BIGINT"><constraints nullable="false"/></column>
+            <column name="work_order_id" type="BIGINT"><constraints nullable="false"/></column>
+            <column name="technician_id" type="BIGINT"><constraints nullable="false"/></column>
+            <column name="latitude" type="DOUBLE PRECISION"><constraints nullable="false"/></column>
+            <column name="longitude" type="DOUBLE PRECISION"><constraints nullable="false"/></column>
+            <column name="speed_kmh" type="DOUBLE PRECISION"/>
+            <column name="heading" type="DOUBLE PRECISION"/>
+            <column name="estimated_arrival_minutes" type="INTEGER"/>
+            <column name="recorded_at" type="TIMESTAMP"><constraints nullable="false"/></column>
+            <column name="created_at" type="TIMESTAMP"><constraints nullable="false"/></column>
+            <column name="updated_at" type="TIMESTAMP"><constraints nullable="false"/></column>
+            <column name="created_by" type="BIGINT"/>
+            <column name="updated_by" type="BIGINT"/>
+        </createTable>
+        <addForeignKeyConstraint baseTableName="technician_location_ping" baseColumnNames="company_id"
+                                 constraintName="fk_tech_ping_company_id"
+                                 referencedTableName="company" referencedColumnNames="id"
+                                 onDelete="CASCADE"/>
+        <addForeignKeyConstraint baseTableName="technician_location_ping" baseColumnNames="work_order_id"
+                                 constraintName="fk_tech_ping_wo_id"
+                                 referencedTableName="work_order" referencedColumnNames="id"
+                                 onDelete="CASCADE"/>
+        <addForeignKeyConstraint baseTableName="technician_location_ping" baseColumnNames="technician_id"
+                                 constraintName="fk_tech_ping_tech_id"
+                                 referencedTableName="own_user" referencedColumnNames="id"
+                                 onDelete="CASCADE"/>
+        <createIndex tableName="technician_location_ping" indexName="idx_ping_wo_recorded">
+            <column name="work_order_id"/>
+            <column name="recorded_at"/>
+        </createIndex>
+        <createSequence sequenceName="technician_location_ping_seq" startValue="1" incrementBy="50"/>
+    </changeSet>
+
+    <changeSet id="2200000000-4" author="Atlas">
+        <createTable tableName="technician_payout">
+            <column name="id" type="BIGINT"><constraints primaryKey="true" nullable="false"/></column>
+            <column name="company_id" type="BIGINT"><constraints nullable="false"/></column>
+            <column name="payout_number" type="VARCHAR(64)"><constraints nullable="false"/></column>
+            <column name="technician_profile_id" type="BIGINT"><constraints nullable="false"/></column>
+            <column name="total_amount" type="DOUBLE PRECISION"><constraints nullable="false"/></column>
+            <column name="currency" type="VARCHAR(10)" defaultValue="DOP"><constraints nullable="false"/></column>
+            <column name="status" type="VARCHAR(20)" defaultValue="PENDING"><constraints nullable="false"/></column>
+            <column name="reference_number" type="VARCHAR(128)"/>
+            <column name="processed_at" type="TIMESTAMP"/>
+            <column name="created_at" type="TIMESTAMP"><constraints nullable="false"/></column>
+            <column name="updated_at" type="TIMESTAMP"><constraints nullable="false"/></column>
+            <column name="created_by" type="BIGINT"/>
+            <column name="updated_by" type="BIGINT"/>
+        </createTable>
+        <addForeignKeyConstraint baseTableName="technician_payout" baseColumnNames="company_id"
+                                 constraintName="fk_tech_payout_company_id"
+                                 referencedTableName="company" referencedColumnNames="id"
+                                 onDelete="CASCADE"/>
+        <addForeignKeyConstraint baseTableName="technician_payout" baseColumnNames="technician_profile_id"
+                                 constraintName="fk_tech_payout_profile_id"
+                                 referencedTableName="technician_profile" referencedColumnNames="id"
+                                 onDelete="CASCADE"/>
+        <addUniqueConstraint tableName="technician_payout" columnNames="payout_number" constraintName="uk_tech_payout_number"/>
+        <createIndex tableName="technician_payout" indexName="idx_tech_payout_company_status">
+            <column name="company_id"/>
+            <column name="status"/>
+        </createIndex>
+        <createSequence sequenceName="technician_payout_seq" startValue="1" incrementBy="50"/>
+    </changeSet>
+
+    <changeSet id="2200000000-5" author="Atlas">
+        <createTable tableName="marketplace_transaction">
+            <column name="id" type="BIGINT"><constraints primaryKey="true" nullable="false"/></column>
+            <column name="company_id" type="BIGINT"><constraints nullable="false"/></column>
+            <column name="transaction_code" type="VARCHAR(64)"><constraints nullable="false"/></column>
+            <column name="work_order_id" type="BIGINT"/>
+            <column name="customer_invoice_id" type="BIGINT"/>
+            <column name="client_user_id" type="BIGINT"/>
+            <column name="technician_profile_id" type="BIGINT"/>
+            <column name="payout_id" type="BIGINT"/>
+            <column name="gross_amount" type="DOUBLE PRECISION"><constraints nullable="false"/></column>
+            <column name="platform_commission_percent" type="DOUBLE PRECISION"><constraints nullable="false"/></column>
+            <column name="platform_commission_amount" type="DOUBLE PRECISION"><constraints nullable="false"/></column>
+            <column name="technician_net_amount" type="DOUBLE PRECISION"><constraints nullable="false"/></column>
+            <column name="currency" type="VARCHAR(10)" defaultValue="DOP"><constraints nullable="false"/></column>
+            <column name="payment_provider" type="VARCHAR(30)"/>
+            <column name="provider_payment_intent_id" type="VARCHAR(128)"/>
+            <column name="payment_status" type="VARCHAR(20)" defaultValue="PENDING"><constraints nullable="false"/></column>
+            <column name="payout_status" type="VARCHAR(30)" defaultValue="HELD"><constraints nullable="false"/></column>
+            <column name="paid_at" type="TIMESTAMP"/>
+            <column name="created_at" type="TIMESTAMP"><constraints nullable="false"/></column>
+            <column name="updated_at" type="TIMESTAMP"><constraints nullable="false"/></column>
+            <column name="created_by" type="BIGINT"/>
+            <column name="updated_by" type="BIGINT"/>
+        </createTable>
+        <addForeignKeyConstraint baseTableName="marketplace_transaction" baseColumnNames="company_id"
+                                 constraintName="fk_mkt_tx_company_id"
+                                 referencedTableName="company" referencedColumnNames="id"
+                                 onDelete="CASCADE"/>
+        <addForeignKeyConstraint baseTableName="marketplace_transaction" baseColumnNames="work_order_id"
+                                 constraintName="fk_mkt_tx_wo_id"
+                                 referencedTableName="work_order" referencedColumnNames="id"
+                                 onDelete="SET NULL"/>
+        <addForeignKeyConstraint baseTableName="marketplace_transaction" baseColumnNames="customer_invoice_id"
+                                 constraintName="fk_mkt_tx_invoice_id"
+                                 referencedTableName="customer_invoice" referencedColumnNames="id"
+                                 onDelete="SET NULL"/>
+        <addForeignKeyConstraint baseTableName="marketplace_transaction" baseColumnNames="client_user_id"
+                                 constraintName="fk_mkt_tx_client_user_id"
+                                 referencedTableName="own_user" referencedColumnNames="id"
+                                 onDelete="SET NULL"/>
+        <addForeignKeyConstraint baseTableName="marketplace_transaction" baseColumnNames="technician_profile_id"
+                                 constraintName="fk_mkt_tx_tech_profile_id"
+                                 referencedTableName="technician_profile" referencedColumnNames="id"
+                                 onDelete="SET NULL"/>
+        <addForeignKeyConstraint baseTableName="marketplace_transaction" baseColumnNames="payout_id"
+                                 constraintName="fk_mkt_tx_payout_id"
+                                 referencedTableName="technician_payout" referencedColumnNames="id"
+                                 onDelete="SET NULL"/>
+        <addUniqueConstraint tableName="marketplace_transaction" columnNames="transaction_code" constraintName="uk_mkt_tx_code"/>
+        <createIndex tableName="marketplace_transaction" indexName="idx_mkt_tx_company_status">
+            <column name="company_id"/>
+            <column name="payment_status"/>
+        </createIndex>
+        <createIndex tableName="marketplace_transaction" indexName="idx_mkt_tx_tech_payout">
+            <column name="technician_profile_id"/>
+            <column name="payout_status"/>
+        </createIndex>
+        <createSequence sequenceName="marketplace_transaction_seq" startValue="1" incrementBy="50"/>
+    </changeSet>
+
+</databaseChangeLog>

@@ -35,6 +35,7 @@ import {
   inviteUsers
 } from '../../../slices/user';
 import { getWorkScheduleOptions } from '../../../slices/workSchedule';
+import { getCustomersMini } from '../../../slices/customer';
 import { OwnUser, UserResponseDTO } from '../../../models/user';
 import { PermissionEntity, Role } from '../../../models/owns/role';
 import EditTwoToneIcon from '@mui/icons-material/EditTwoTone';
@@ -86,6 +87,7 @@ const People = ({ openModal, handleCloseModal, initialEmail }: PropsType) => {
   const { hasEditPermission, hasViewPermission, user } = useAuth();
   const canSeeFinancials = hasViewPermission(PermissionEntity.ANALYTICS);
   const { workScheduleOptions } = useSelector((state) => state.workSchedules);
+  const { customersMini } = useSelector((state) => state.customers);
   const [enabledOnly, setEnabledOnly] = useState<boolean>(true);
   const { users, loadingGet, singleUser, lastWeekInvitations } = useSelector(
     (state) => state.users
@@ -157,6 +159,7 @@ const People = ({ openModal, handleCloseModal, initialEmail }: PropsType) => {
   useEffect(() => {
     if (openUpdateModal && canEditWorkSchedule) {
       dispatch(getWorkScheduleOptions()).catch(() => null);
+      dispatch(getCustomersMini()).catch(() => null);
     }
   }, [openUpdateModal, canEditWorkSchedule]);
 
@@ -248,6 +251,16 @@ const People = ({ openModal, handleCloseModal, initialEmail }: PropsType) => {
                 : schedule.name,
               value: schedule.id
             }))
+          } as IField,
+          {
+            name: 'customer',
+            type: 'select',
+            label: t('customer'),
+            placeholder: t('portal_user_customer_placeholder'),
+            items: customersMini.map((c) => ({
+              label: c.name,
+              value: c.id
+            }))
           } as IField
         ]
       : []),
@@ -327,6 +340,14 @@ const People = ({ openModal, handleCloseModal, initialEmail }: PropsType) => {
                     value: currentUser.workSchedule.id
                   }
                 : null,
+              customer: currentUser?.customer?.id
+                ? {
+                    label:
+                      currentUser.customer.name ??
+                      String(currentUser.customer.id),
+                    value: currentUser.customer.id
+                  }
+                : null,
               role: currentUser
                 ? {
                     label:
@@ -345,6 +366,7 @@ const People = ({ openModal, handleCloseModal, initialEmail }: PropsType) => {
               delete baseUser.internalHourlyCost;
               delete baseUser.billableHourlyRate;
               delete baseUser.workSchedule;
+              delete baseUser.customer;
               return dispatch(
                 editUser(currentUser.id, {
                   ...baseUser,
@@ -361,7 +383,10 @@ const People = ({ openModal, handleCloseModal, initialEmail }: PropsType) => {
                     : {}),
                   // an object without id removes the schedule
                   ...(canEditWorkSchedule
-                    ? { workSchedule: formatSelect(values.workSchedule) ?? {} }
+                    ? {
+                        workSchedule: formatSelect(values.workSchedule) ?? {},
+                        customer: formatSelect(values.customer) ?? {}
+                      }
                     : {}),
                   newPassword: values.password ?? null
                 })

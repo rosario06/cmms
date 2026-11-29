@@ -4,6 +4,7 @@ import File, { FileThumbnailDTO } from './owns/file';
 import { UiConfiguration } from './owns/uiConfiguration';
 import { SupportedLanguage } from '../i18n/i18n';
 import { WorkScheduleRef } from './owns/workSchedule';
+import { CustomerMiniDTO } from './owns/customer';
 
 export type UserRole = 'admin' | 'customer' | 'subscriber';
 
@@ -33,6 +34,8 @@ export interface OwnUser extends Audit {
   billableHourlyRate?: number | null;
   /** null/absent = no specific schedule (the company default one applies) */
   workSchedule?: WorkScheduleRef | null;
+  /** Linked corporate customer for CUSTOMER_PORTAL users */
+  customer?: CustomerMiniDTO | null;
   phone: string;
   ownsCompany: boolean;
   jobTitle: string;

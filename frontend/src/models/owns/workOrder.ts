@@ -36,6 +36,11 @@ export default interface WorkOrder extends WorkOrderBase {
   firstRespondedAt?: string | null;
   slaStatus?: SlaStatus | null;
   costCenter?: CostCenterMini | null;
+  latitude?: number | null;
+  longitude?: number | null;
+  address?: string | null;
+  trackingToken?: string | null;
+  trackingStatus?: 'ASSIGNED' | 'EN_ROUTE' | 'ARRIVED' | 'WORKING' | 'COMPLETED' | null;
   //parentPreventiveMaintenance:
 }
 

@@ -183,26 +183,36 @@ function MapsConfigModal({ open, onClose }: MapsConfigModalProps) {
               disabled={!isAdmin}
               fullWidth
             >
+              <MenuItem value="OPENSTREETMAP">
+                OpenStreetMap + OSRM (Gratis - Sin API Key)
+              </MenuItem>
               <MenuItem value="GOOGLE_MAPS">Google Maps</MenuItem>
               <MenuItem value="MAPBOX">Mapbox</MenuItem>
             </TextField>
-            <SecretField
-              label={t('maps_api_key')}
-              hasValue={maps.hasApiKey}
-              last4={maps.apiKeyLast4}
-              value={apiKey}
-              cleared={clearKey}
-              disabled={!isAdmin}
-              onChange={(value) => {
-                setApiKey(value);
-                setClearKey(false);
-              }}
-              onClear={() => {
-                setApiKey('');
-                setClearKey(true);
-              }}
-              onUndoClear={() => setClearKey(false)}
-            />
+            {provider === 'OPENSTREETMAP' ? (
+              <Alert severity="info">
+                OpenStreetMap (Nominatim + OSRM) es 100% gratuito y no requiere
+                API key ni tarjeta de crédito.
+              </Alert>
+            ) : (
+              <SecretField
+                label={t('maps_api_key')}
+                hasValue={maps.hasApiKey}
+                last4={maps.apiKeyLast4}
+                value={apiKey}
+                cleared={clearKey}
+                disabled={!isAdmin}
+                onChange={(value) => {
+                  setApiKey(value);
+                  setClearKey(false);
+                }}
+                onClear={() => {
+                  setApiKey('');
+                  setClearKey(true);
+                }}
+                onUndoClear={() => setClearKey(false)}
+              />
+            )}
             <Stack direction="row" spacing={2}>
               <TextField
                 label={t('maps_center_lat')}

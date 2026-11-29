@@ -92,6 +92,7 @@ public class AssetService {
             throw new CustomException("You need a license to add a child asset to another asset.",
                     HttpStatus.FORBIDDEN);
         asset.setCustomId(getAssetNumber(company));
+        ensurePublicQrCode(asset);
         if ((asset.getBarCode() == null || asset.getBarCode().isBlank()) && Boolean.TRUE.equals(user.getCompany().getCompanySettings().getGeneralPreferences().getAutoGenerateAssetBarcode())) {
             asset.setBarCode(UUID.randomUUID().toString());
         }
@@ -114,6 +115,19 @@ public class AssetService {
     private String getAssetNumber(Company company) {
         Long nextSequence = customSequenceService.getNextAssetSequence(company);
         return "A" + String.format("%06d", nextSequence);
+    }
+
+    private void ensurePublicQrCode(Asset asset) {
+        if (asset.getPublicQrCode() != null && !asset.getPublicQrCode().isBlank()) {
+            return;
+        }
+        String candidate;
+        int attempts = 0;
+        do {
+            candidate = "AST-" + UUID.randomUUID().toString().replace("-", "").substring(0, 8).toUpperCase(Locale.ROOT);
+            attempts++;
+        } while (attempts < 10 && assetRepository.existsByPublicQrCodeIgnoreCase(candidate));
+        asset.setPublicQrCode(candidate);
     }
 
     private void setAssetCustomFields(Asset asset, List<CustomFieldValuePostDTO> customFieldValuePostDTOS,
@@ -162,6 +176,7 @@ public class AssetService {
     }
 
     public Asset save(Asset asset) {
+        ensurePublicQrCode(asset);
         return assetRepository.save(asset);
     }
 

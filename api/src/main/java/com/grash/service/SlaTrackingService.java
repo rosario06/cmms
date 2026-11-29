@@ -69,6 +69,10 @@ public class SlaTrackingService {
     private final WorkScheduleRepository workScheduleRepository;
     private final HolidayRepository holidayRepository;
 
+    @org.springframework.beans.factory.annotation.Autowired(required = false)
+    @org.springframework.context.annotation.Lazy
+    private AutomationEngineService automationEngineService;
+
     /**
      * Current time; overridable in tests (no global Clock bean exists).
      */
@@ -190,6 +194,22 @@ public class SlaTrackingService {
                             i + UPDATE_BATCH_SIZE)), status);
                 }
             });
+            List<Long> newlyAtRisk = idsByStatus.get(SlaStatus.AT_RISK);
+            if (automationEngineService != null && newlyAtRisk != null && !newlyAtRisk.isEmpty()) {
+                for (Long woId : newlyAtRisk) {
+                    workOrderSlaRepository.findById(woId).ifPresent(wo -> automationEngineService.trigger(
+                            com.grash.model.enums.AutomationTriggerEvent.SLA_AT_RISK,
+                            wo.getCompany(),
+                            wo.getId(),
+                            Map.of(
+                                    "workOrderId", String.valueOf(wo.getId()),
+                                    "title", wo.getTitle() == null ? "" : wo.getTitle(),
+                                    "priority", wo.getPriority() == null ? "" : wo.getPriority().name(),
+                                    "slaStatus", SlaStatus.AT_RISK.name()
+                            )
+                    ));
+                }
+            }
         } catch (RuntimeException e) {
             log.error("SLA status refresh failed", e);
         }

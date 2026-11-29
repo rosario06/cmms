@@ -30,4 +30,19 @@ public class RequestShowDTO extends WorkOrderBaseShowDTO {
 
     @Schema(description = "Contact information of the person who submitted the request")
     private String contact;
+
+    @Schema(description = "Full name of the reporter")
+    private String reporterName;
+
+    @Schema(description = "Email address of the reporter")
+    private String reporterEmail;
+
+    @Schema(description = "Phone number of the reporter")
+    private String reporterPhone;
+
+    @Schema(description = "Estimated quote/budget amount for multilevel approval")
+    private Double estimatedAmount;
+
+    @Schema(description = "Multilevel approval status")
+    private com.grash.model.enums.ApprovalStatus approvalStatus;
 }

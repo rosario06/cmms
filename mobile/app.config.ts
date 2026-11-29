@@ -4,12 +4,20 @@ import { execSync } from 'child_process';
 import fs from 'fs';
 import path from 'path';
 
-const apiUrl = process.env.API_URL;
+const apiUrl =
+  process.env.EXPO_PUBLIC_API_URL ||
+  process.env.API_URL ||
+  'https://kelocode.com/api';
 const clarityId = process.env.CLARITY_ID;
 const googleServicesPlist = process.env.GOOGLE_SERVICES_PLIST;
 const sentryDsn = process.env.SENTRY_DSN;
 const sentryEnvironment = process.env.SENTRY_ENVIRONMENT || 'production';
-const gitHash = execSync('git rev-parse --short HEAD').toString().trim();
+let gitHash = 'dev';
+try {
+  gitHash = execSync('git rev-parse --short HEAD').toString().trim();
+} catch {
+  gitHash = 'dev';
+}
 const sentryRelease = process.env.SENTRY_RELEASE || gitHash;
 
 const androidGoogleServicesPath = path.resolve(
@@ -33,7 +41,16 @@ const plugins: ExpoConfig['plugins'] = [
   [
     'expo-camera',
     {
-      cameraPermission: 'Allow Atlas to access camera.'
+      cameraPermission: 'Permitir que Atlas CMMS acceda a la cámara para escanear códigos QR y tomar evidencias.'
+    }
+  ],
+  [
+    'expo-location',
+    {
+      locationAlwaysAndWhenInUsePermission:
+        'Permitir que Atlas CMMS acceda a tu ubicación para check-in QR y seguimiento GPS en ruta.',
+      locationWhenInUsePermission:
+        'Permitir que Atlas CMMS acceda a tu ubicación para check-in QR y seguimiento GPS en ruta.'
     }
   ],
   [

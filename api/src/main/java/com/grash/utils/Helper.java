@@ -314,6 +314,19 @@ public class Helper {
                         .viewOtherPermissions(new HashSet<>())
                         .viewPermissions(new HashSet<>(Arrays.asList(PermissionEntity.REQUESTS,
                                 PermissionEntity.CATEGORIES)))
+                        .build(),
+                Role.builder()
+                        .roleType(RoleType.ROLE_CLIENT)
+                        .code(RoleCode.CUSTOMER_PORTAL)
+                        .name("Customer Portal")
+                        .paid(false)
+                        .createPermissions(new HashSet<>(Arrays.asList(PermissionEntity.REQUESTS,
+                                PermissionEntity.FILES)))
+                        .editOtherPermissions(new HashSet<>())
+                        .deleteOtherPermissions(new HashSet<>())
+                        .viewOtherPermissions(new HashSet<>())
+                        .viewPermissions(new HashSet<>(Arrays.asList(PermissionEntity.REQUESTS,
+                                PermissionEntity.WORK_ORDERS, PermissionEntity.ASSETS, PermissionEntity.LOCATIONS)))
                         .build()
         );
     }

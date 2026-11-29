@@ -48,6 +48,10 @@ public interface AssetRepository extends JpaRepository<Asset, Long>, JpaSpecific
 
     Optional<Asset> findByNfcIdAndCompany_Id(String nfcId, Long companyId);
 
+    Optional<Asset> findByPublicQrCodeIgnoreCase(String publicQrCode);
+
+    boolean existsByPublicQrCodeIgnoreCase(String publicQrCode);
+
     Optional<Asset> findByBarCodeAndCompany_Id(String data, Long id);
 
     @Query("SELECT a FROM Asset a " +

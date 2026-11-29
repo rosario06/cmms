@@ -496,9 +496,9 @@ class HelperTest {
     @Nested
     class GetDefaultRoles {
         @Test
-        void returnsSixRoles() {
+        void returnsSevenRoles() {
             List<Role> roles = Helper.getDefaultRoles();
-            assertEquals(6, roles.size());
+            assertEquals(7, roles.size());
         }
 
         @Test

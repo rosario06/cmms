@@ -69,6 +69,7 @@ import { PlanFeature } from '../../models/subscriptionPlan';
 import PartQuantities from '../../components/PartQuantities';
 import AdditionalCostsCard from './components/AdditionalCostsCard';
 import AdditionalTimesCard from './components/AdditionalTimesCard';
+import FieldOperationsCard from './components/FieldOperationsCard';
 import { SheetManager } from 'react-native-actions-sheet';
 import LoadingDialog from '../../components/LoadingDialog';
 import WorkOrder from '../../models/workOrder';
@@ -845,6 +846,14 @@ export default function WODetailsScreen({
                     source={{ uri: workOrder.image.url }}
                   />
                 </TouchableOpacity>
+              )}
+              {hasEditPermission(PermissionEntity.WORK_ORDERS, workOrder) && (
+                <FieldOperationsCard
+                  workOrderId={id}
+                  navigation={navigation}
+                  onSnackBar={showSnackBar}
+                  onRefresh={getInfos}
+                />
               )}
               <View style={{ marginTop: 20 }}>
                 <TouchableOpacity

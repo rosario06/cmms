@@ -81,6 +81,21 @@ class IntegrationTestServiceTest {
     }
 
     @Test
+    void maps_openStreetMap_succeedsWithoutApiKey() {
+        config.setMapsProvider(MapsProvider.OPENSTREETMAP);
+        respond(HttpMethod.GET, 200, "[{\"place_id\":1}]");
+
+        IntegrationTestResultDTO result = service.testMaps(config);
+
+        assertTrue(result.isSuccess());
+        URI[] uri = new URI[1];
+        capturedEntity(uri, HttpMethod.GET);
+        assertEquals("https", uri[0].getScheme());
+        assertEquals("nominatim.openstreetmap.org", uri[0].getHost());
+        assertEquals("/search", uri[0].getPath());
+    }
+
+    @Test
     void maps_google_statusOk_succeedsAndUsesFixedHost() {
         config.setMapsProvider(MapsProvider.GOOGLE_MAPS);
         config.setMapsApiKeyEnc("v1:enc");

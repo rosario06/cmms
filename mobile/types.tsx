@@ -192,6 +192,18 @@ export type RootTabScreenProps<Screen extends keyof RootTabParamList> =
     BottomTabScreenProps<RootTabParamList, Screen>,
     NativeStackScreenProps<RootStackParamList>
   >;
+
+export type PortalTabParamList = {
+  PortalReportQr: undefined;
+  PortalOrdersTracking: undefined;
+  PortalApprovalsPayments: undefined;
+};
+
+export type PortalTabScreenProps<Screen extends keyof PortalTabParamList> =
+  CompositeScreenProps<
+    BottomTabScreenProps<PortalTabParamList, Screen>,
+    NativeStackScreenProps<RootStackParamList>
+  >;
 export type AuthStackParamList = {
   Welcome: undefined;
   Register: undefined;

@@ -104,6 +104,9 @@ public class AssetShowDTO extends AuditShowDTO {
     @Schema(description = "Custom identifier")
     private String customId;
 
+    @Schema(description = "Unique public QR code token for service request scanning")
+    private String publicQrCode;
+
     @Schema(description = "Custom field values")
     private List<CustomFieldValueShowDTO> customFieldValues = new ArrayList<>();
 }

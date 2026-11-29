@@ -34,11 +34,15 @@ import CreatePartScreen from '../screens/parts/CreatePartScreen';
 import WorkOrderStatsScreen from '../screens/WorkOrderStatsScreen';
 import {
   AuthStackParamList,
+  PortalTabParamList,
   RootStackParamList,
   RootTabParamList,
   RootTabScreenProps,
   SuperUserStackParamList
 } from '../types';
+import PortalReportQrScreen from '../screens/portal/PortalReportQrScreen';
+import PortalOrdersTrackingScreen from '../screens/portal/PortalOrdersTrackingScreen';
+import PortalApprovalsPaymentsScreen from '../screens/portal/PortalApprovalsPaymentsScreen';
 import LinkingConfiguration from './LinkingConfiguration';
 import useAuth from '../hooks/useAuth';
 import { useTranslation } from 'react-i18next';
@@ -146,11 +150,15 @@ const Stack = createNativeStackNavigator<RootStackParamList>();
 
 function RootNavigator() {
   const { t } = useTranslation();
+  const { user } = useAuth();
+  const isCustomerPortal = user?.role?.code === 'CUSTOMER_PORTAL';
   return (
     <Stack.Navigator>
       <Stack.Screen
         name="Root"
-        component={BottomTabNavigator}
+        component={
+          isCustomerPortal ? CustomerPortalBottomTabNavigator : BottomTabNavigator
+        }
         options={{ headerShown: false }}
       />
       <Stack.Screen
@@ -533,6 +541,89 @@ function SuperUserNavigator() {
  * A bottom tab navigator displays tab buttons on the bottom of the display to switch screens.
  * https://reactnavigation.org/docs/bottom-tab-navigator
  */
+const PortalBottomTab = createBottomTabNavigator<PortalTabParamList>();
+
+function CustomerPortalBottomTabNavigator({
+  navigation
+}: {
+  navigation: any;
+}) {
+  const theme = useTheme();
+  return (
+    <PortalBottomTab.Navigator
+      initialRouteName="PortalReportQr"
+      screenOptions={{
+        tabBarActiveTintColor: theme.colors.primary,
+        tabBarStyle: {
+          position: 'absolute',
+          bottom: 17,
+          left: 20,
+          right: 20,
+          elevation: 8,
+          borderRadius: 15,
+          zIndex: 10,
+          height: 70,
+          paddingTop: 6,
+          paddingBottom: Platform.OS === 'ios' ? 18 : 10,
+          borderTopWidth: 0,
+          shadowColor: '#000',
+          shadowOpacity: 0.15,
+          shadowRadius: 8,
+          shadowOffset: { width: 0, height: -2 }
+        },
+        headerRight: () => (
+          <Pressable onPress={() => navigation.navigate('Settings')}>
+            <IconButton icon="cog-outline" />
+          </Pressable>
+        )
+      }}
+    >
+      <PortalBottomTab.Screen
+        name="PortalReportQr"
+        component={PortalReportQrScreen}
+        options={{
+          title: 'Reportar QR',
+          tabBarIcon: ({ color, focused }) => (
+            <Ionicons
+              name={focused ? 'qr-code' : 'qr-code-outline'}
+              color={color}
+              size={26}
+            />
+          )
+        }}
+      />
+      <PortalBottomTab.Screen
+        name="PortalOrdersTracking"
+        component={PortalOrdersTrackingScreen}
+        options={{
+          title: 'Mis Órdenes',
+          tabBarIcon: ({ color, focused }) => (
+            <Ionicons
+              name={focused ? 'navigate' : 'navigate-outline'}
+              color={color}
+              size={26}
+            />
+          )
+        }}
+      />
+      <PortalBottomTab.Screen
+        name="PortalApprovalsPayments"
+        component={PortalApprovalsPaymentsScreen}
+        options={{
+          title: 'Aprobaciones',
+          tabBarIcon: ({ color, focused }) => (
+            <Ionicons
+              name={focused ? 'card' : 'card-outline'}
+              color={color}
+              size={26}
+            />
+          )
+        }}
+      />
+    </PortalBottomTab.Navigator>
+  );
+}
+
 const BottomTab = createBottomTabNavigator<RootTabParamList>();
 
 function CreateTabBarButton(props: {

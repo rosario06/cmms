@@ -9,6 +9,7 @@ import org.springframework.data.repository.query.Param;
 import java.util.Collection;
 import java.util.Date;
 import java.util.List;
+import java.util.Optional;
 
 public interface RequestRepository extends JpaRepository<Request, Long>, JpaSpecificationExecutor<Request> {
     Collection<Request> findByCompany_Id(@Param("x") Long id);
@@ -20,6 +21,8 @@ public interface RequestRepository extends JpaRepository<Request, Long>, JpaSpec
     Integer countPending(@Param("companyId") Long companyId);
 
     List<Request> findByCategory_IdAndCreatedAtBetween(Long id, Date start, Date end);
+
+    Optional<Request> findFirstByCustomIdIgnoreCase(String customId);
 
     void deleteByCompany_IdAndIsDemoTrue(Long companyId);
 }

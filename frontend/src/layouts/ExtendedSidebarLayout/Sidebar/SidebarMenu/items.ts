@@ -5,6 +5,8 @@ import DescriptionTwoToneIcon from '@mui/icons-material/DescriptionTwoTone';
 import ScheduleTwoToneIcon from '@mui/icons-material/ScheduleTwoTone';
 import AccountBalanceWalletTwoToneIcon from '@mui/icons-material/AccountBalanceWalletTwoTone';
 import ReceiptLongTwoToneIcon from '@mui/icons-material/ReceiptLongTwoTone';
+import FactCheckTwoToneIcon from '@mui/icons-material/FactCheckTwoTone';
+import SupportAgentTwoToneIcon from '@mui/icons-material/SupportAgentTwoTone';
 import AnalyticsTwoToneIcon from '@mui/icons-material/AnalyticsTwoTone';
 import InsertChartTwoToneIcon from '@mui/icons-material/InsertChartTwoTone';
 import HealthAndSafetyTwoToneIcon from '@mui/icons-material/HealthAndSafetyTwoTone';
@@ -90,6 +92,28 @@ const ownMenuItems: MenuItems[] = [
         name: 'invoice_billing',
         link: '/app/invoices',
         icon: ReceiptLongTwoToneIcon,
+        permission: PermissionEntity.ANALYTICS
+      },
+      {
+        name: 'approvals_title',
+        link: '/app/approvals',
+        icon: FactCheckTwoToneIcon
+      },
+      {
+        name: 'portal_title',
+        link: '/portal',
+        icon: SupportAgentTwoToneIcon,
+        permission: PermissionEntity.SETTINGS
+      },
+      {
+        name: 'mkt_title',
+        link: '/app/marketplace',
+        icon: StorefrontTwoToneIcon
+      },
+      {
+        name: 'mkt_finance_title',
+        link: '/app/marketplace-finance',
+        icon: AccountBalanceWalletTwoToneIcon,
         permission: PermissionEntity.ANALYTICS
       },
       {
