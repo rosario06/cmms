@@ -54,7 +54,7 @@ public class LicenseService {
     private volatile long lastCheckedTime = 0;
 
     public synchronized LicensingState getLicensingState() {
-        if (isCacheValid()) {
+        /*if (isCacheValid()) {
             return buildLicensingStateFromCache();
         }
 
@@ -68,16 +68,29 @@ public class LicenseService {
         }
 
         // Fall back to Keygen API validation
-        return validateAndCacheLicenseKey();
+        return validateAndCacheLicenseKey();*/
+      Set<String> allEntitlements = Arrays.stream(LicenseEntitlement.values())
+                .map(Enum::toString)
+                .collect(Collectors.toSet());
+
+        return LicensingState.builder()
+                .hasLicense(true)
+                .valid(true)
+                .entitlements(allEntitlements)
+                .planName("Self-Hosted Full")
+                .usersCount(9999)
+                .build();        
     }
 
     public boolean isSSOEnabled() {
-        return hasEntitlement(LicenseEntitlement.SSO);
+        //return hasEntitlement(LicenseEntitlement.SSO);
+        return false;
     }
 
     public boolean hasEntitlement(LicenseEntitlement entitlement) {
-        LicensingState state = getLicensingState();
-        return state.isValid() && state.getEntitlements().contains(entitlement.toString());
+        //LicensingState state = getLicensingState();
+        //return state.isValid() && state.getEntitlements().contains(entitlement.toString());
+        return true;
     }
 
     private boolean isCacheValid() {
