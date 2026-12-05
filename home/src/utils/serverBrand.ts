@@ -1,8 +1,8 @@
 import { apiUrl, BrandRawConfig, brandRawConfig, customLogoPaths } from "../config";
 import { LicenseEntitlement, LicensingState } from "../models/owns/license";
 
-const DEFAULT_WHITE_LOGO = "/static/images/logo/logo-white.png";
-const DEFAULT_DARK_LOGO = "/static/images/logo/logo.png";
+const DEFAULT_WHITE_LOGO = "/static/images/logo/logo-white.svg";
+const DEFAULT_DARK_LOGO = "/static/images/logo/logo.svg";
 const CUSTOM_DARK_LOGO = `${apiUrl}images/custom-logo.png`;
 const CUSTOM_WHITE_LOGO = `${apiUrl}images/custom-logo-white.png`;
 import { cache } from "react";
@@ -36,10 +36,10 @@ export interface BrandConfig extends BrandRawConfig {
 
 export async function getBrandServer(): Promise<BrandConfig> {
   const defaultBrand: Omit<BrandConfig, "logo"> = {
-    name: "Atlas CMMS",
-    shortName: "Atlas",
-    website: "https://www.atlas-cmms.com",
-    mail: "contact@atlas-cmms.com",
+    name: "Mainta CMMS",
+    shortName: "Mainta",
+    website: "https://www.mainta-cmms.com",
+    mail: "contact@mainta-cmms.com",
     phone: "+212 6 30 69 00 50",
     addressStreet: "410, Boulevard Zerktouni, Hamad, №1",
     addressCity: "Casablanca-Morocco 20040",

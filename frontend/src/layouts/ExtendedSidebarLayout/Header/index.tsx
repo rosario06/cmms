@@ -55,19 +55,11 @@ function Header() {
       display="flex"
       alignItems="center"
       sx={{
-        boxShadow:
+        borderBottom:
           theme.palette.mode === 'dark'
-            ? `0 1px 0 ${alpha(
-                lighten(theme.colors.primary.main, 0.7),
-                0.15
-              )}, 0px 2px 8px -3px rgba(0, 0, 0, 0.2), 0px 5px 22px -4px rgba(0, 0, 0, .1)`
-            : `0px 2px 8px -3px ${alpha(
-                theme.colors.alpha.black[100],
-                0.2
-              )}, 0px 5px 22px -4px ${alpha(
-                theme.colors.alpha.black[100],
-                0.1
-              )}`
+            ? '1px solid #1E293B'
+            : '1px solid #E2E8F0',
+        boxShadow: 'none'
       }}
     >
       <Stack
@@ -76,10 +68,10 @@ function Header() {
         alignItems="center"
         spacing={2}
       >
-        <IconButton onClick={()=>navigate(-1)} disabled={location.key==='default'}>
-          <ArrowBackTwoToneIcon/>
-          </IconButton>
-        <Typography variant="h2">{title}</Typography>
+        <IconButton size="small" onClick={()=>navigate(-1)} disabled={location.key==='default'}>
+          <ArrowBackTwoToneIcon fontSize="small" />
+        </IconButton>
+        <Typography variant="h3" sx={{ fontWeight: 700, letterSpacing: '-0.02em' }}>{title}</Typography>
       </Stack>
       <Box display="flex" alignItems="center">
         <HeaderButtons />

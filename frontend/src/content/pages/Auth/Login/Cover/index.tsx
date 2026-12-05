@@ -12,6 +12,11 @@ const Content = styled(Box)(
     display: flex;
     flex: 1;
     width: 100%;
+    min-height: 100vh;
+    background-color: #F8FAFC;
+    background-image: radial-gradient(#CBD5E1 1px, transparent 1px);
+    background-size: 24px 24px;
+    align-items: center;
 `
 );
 
@@ -21,7 +26,7 @@ function LoginCover() {
   return (
     <>
       <Helmet>
-        <title>{t('Login')}</title>
+        <title>{t('Login')} · Mainta CMMS</title>
         <meta name="robots" content="noindex, nofollow" />
       </Helmet>
       <Content>
@@ -35,12 +40,18 @@ function LoginCover() {
         >
           <Card
             sx={{
-              p: 4,
-              my: 4
+              p: { xs: 3, sm: 4.5 },
+              my: 4,
+              width: '100%',
+              borderRadius: '12px',
+              border: '1px solid #E2E8F0',
+              boxShadow: '0 10px 30px -5px rgba(15, 23, 42, 0.08)'
             }}
           >
-            <Box textAlign="center">
-              <Logo />
+            <Box textAlign="center" mb={1}>
+              <Box mb={2.5} display="flex" justifyContent="center">
+                <Logo />
+              </Box>
               <Typography
                 variant="h2"
                 sx={{

@@ -65,11 +65,15 @@ const SubMenuWrapper = styled(Box)(
     
         .MuiButton-root {
           display: flex;
-          color: ${theme.colors.alpha.trueWhite[70]};
+          color: #94A3B8;
           background-color: transparent;
           width: 100%;
           justify-content: flex-start;
-          padding: ${theme.spacing(1.2, 3)};
+          padding: ${theme.spacing(1, 2)};
+          border-radius: 8px;
+          margin-bottom: 2px;
+          font-weight: 500;
+          font-size: ${theme.typography.pxToRem(13.5)};
 
           .MuiButton-startIcon,
           .MuiButton-endIcon {
@@ -82,27 +86,32 @@ const SubMenuWrapper = styled(Box)(
           }
 
           .MuiButton-startIcon {
-            color: ${theme.colors.alpha.trueWhite[30]};
-            font-size: ${theme.typography.pxToRem(20)};
-            margin-right: ${theme.spacing(1)};
+            color: #64748B;
+            font-size: ${theme.typography.pxToRem(18)};
+            margin-right: ${theme.spacing(1.2)};
           }
           
           .MuiButton-endIcon {
-            color: ${theme.colors.alpha.trueWhite[50]};
+            color: #64748B;
             margin-left: auto;
             opacity: .8;
-            font-size: ${theme.typography.pxToRem(20)};
+            font-size: ${theme.typography.pxToRem(18)};
           }
 
           &.active,
           &:hover {
-            background-color: ${alpha(theme.colors.alpha.trueWhite[100], 0.06)};
-            color: ${theme.colors.alpha.trueWhite[100]};
+            background-color: #1E293B;
+            color: #FFFFFF;
 
             .MuiButton-startIcon,
             .MuiButton-endIcon {
-              color: ${theme.colors.alpha.trueWhite[100]};
+              color: #38BDF8;
             }
+          }
+
+          &.active {
+            box-shadow: inset 3px 0 0 #2563EB;
+            font-weight: 600;
           }
         }
 

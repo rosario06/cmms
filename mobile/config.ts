@@ -5,11 +5,11 @@ export const googleMapsConfig = {
   apiKey: process.env.GOOGLE_KEY
 };
 
-// Default API URL: EXPO_PUBLIC_API_URL -> Expo config extra.API_URL -> production kelocode.com/api
+// Default API URL: EXPO_PUBLIC_API_URL -> Expo config extra.API_URL -> production cmms.kelocode.com/api
 const defaultApiUrl =
   process.env.EXPO_PUBLIC_API_URL ||
   Constants.expoConfig?.extra?.API_URL ||
-  'https://kelocode.com/api';
+  'https://cmms.kelocode.com/api';
 export const IS_LOCALHOST = false;
 
 export const getDefaultApiUrl = (): string =>

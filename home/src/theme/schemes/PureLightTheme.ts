@@ -4,15 +4,15 @@ import "@mui/lab/themeAugmentation";
 import { customColors } from "src/config";
 
 const themeColors = {
-  primary: "#5569ff",
-  secondary: "#6E759F",
-  success: "#57CA22",
-  warning: "#FFA319",
-  error: "#FF1943",
-  info: "#33C2FF",
-  black: "#223354",
+  primary: "#2563EB",
+  secondary: "#475569",
+  success: "#16A34A",
+  warning: "#EA580C",
+  error: "#DC2626",
+  info: "#0284C7",
+  black: "#0F172A",
   white: "#ffffff",
-  primaryAlt: "#000C57",
+  primaryAlt: "#0F172A",
   ...customColors,
 };
 
@@ -36,18 +36,18 @@ const colors = {
     black2: "linear-gradient(60deg, #29323c 0%, #485563 100%)",
   },
   shadows: {
-    success: "0px 1px 4px rgba(68, 214, 0, 0.25), 0px 3px 12px 2px rgba(68, 214, 0, 0.35)",
-    error: "0px 1px 4px rgba(255, 25, 67, 0.25), 0px 3px 12px 2px rgba(255, 25, 67, 0.35)",
-    info: "0px 1px 4px rgba(51, 194, 255, 0.25), 0px 3px 12px 2px rgba(51, 194, 255, 0.35)",
-    primary: "0px 1px 4px rgba(85, 105, 255, 0.25), 0px 3px 12px 2px rgba(85, 105, 255, 0.35)",
-    warning: "0px 1px 4px rgba(255, 163, 25, 0.25), 0px 3px 12px 2px rgba(255, 163, 25, 0.35)",
-    card: "0px 9px 16px rgba(159, 162, 191, .18), 0px 2px 2px rgba(159, 162, 191, 0.32)",
-    cardSm: "0px 2px 3px rgba(159, 162, 191, .18), 0px 1px 1px rgba(159, 162, 191, 0.32)",
-    cardLg: "0 5rem 14rem 0 rgb(255 255 255 / 30%), 0 0.8rem 2.3rem rgb(0 0 0 / 60%), 0 0.2rem 0.3rem rgb(0 0 0 / 45%)",
+    success: "0px 1px 2px rgba(22, 163, 74, 0.15), 0px 2px 6px rgba(22, 163, 74, 0.12)",
+    error: "0px 1px 2px rgba(220, 38, 38, 0.15), 0px 2px 6px rgba(220, 38, 38, 0.12)",
+    info: "0px 1px 2px rgba(2, 132, 199, 0.15), 0px 2px 6px rgba(2, 132, 199, 0.12)",
+    primary: "0px 1px 2px rgba(37, 99, 235, 0.18), 0px 2px 6px rgba(37, 99, 235, 0.14)",
+    warning: "0px 1px 2px rgba(234, 88, 12, 0.15), 0px 2px 6px rgba(234, 88, 12, 0.12)",
+    card: "0px 1px 2px rgba(15, 23, 42, 0.04)",
+    cardSm: "0px 1px 2px rgba(15, 23, 42, 0.04)",
+    cardLg: "0 10px 30px -5px rgba(15, 23, 42, 0.12), 0 4px 10px -2px rgba(15, 23, 42, 0.06)",
   },
   layout: {
     general: {
-      bodyBg: "#f2f5f9",
+      bodyBg: "#F8FAFC",
     },
     sidebar: {
       background: themeColors.white,

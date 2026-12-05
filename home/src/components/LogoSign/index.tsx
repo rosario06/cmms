@@ -10,10 +10,10 @@ import Image from "next/image";
 const LogoWrapper = styled(Link)(
   ({ theme }) => `
         color: ${theme.palette.text.primary};
-        display: flex;
+        display: inline-flex;
         text-decoration: none;
         align-items: center;
-        width: 53px;
+        gap: 10px;
         margin: 0 auto;
         font-weight: ${theme.typography.fontWeightBold};
 `,
@@ -21,8 +21,12 @@ const LogoWrapper = styled(Link)(
 
 const LogoSignWrapper = styled(Box)(
   () => `
-        width: 52px;
-        height: 52px;
+        width: 38px;
+        height: 38px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
 `,
 );
 
@@ -43,15 +47,16 @@ const TooltipWrapper = styled(({ className, ...props }: TooltipProps) => (
 }));
 interface OwnProps {
   white?: boolean;
+  compact?: boolean;
 }
 
-function Logo({ white }: OwnProps) {
+function Logo({ white, compact = false }: OwnProps) {
   const t = useTranslations();
   const theme = useTheme();
-  const width = 60;
-  const height = 60;
+  const size = 38;
   const mobile = useMediaQuery(theme.breakpoints.down("sm"));
-  const { logo, name: brandName } = useBrand();
+  const { logo, name: brandName, shortName } = useBrand();
+  const displaySize = Math.round(size * (mobile ? 0.85 : 1));
 
   return (
     <TooltipWrapper title={brandName} arrow>
@@ -59,11 +64,51 @@ function Logo({ white }: OwnProps) {
         <LogoSignWrapper>
           <Image
             src={white ? logo.white : logo.dark}
-            width={width * (mobile ? 0.7 : 1)}
-            height={height * (mobile ? 0.7 : 1)}
-            alt={"logo"}
+            width={displaySize}
+            height={displaySize}
+            alt={brandName}
+            style={{ borderRadius: "8px" }}
           />
         </LogoSignWrapper>
+        {!compact && (
+          <Box
+            sx={{
+              display: "flex",
+              alignItems: "baseline",
+              gap: "6px",
+              lineHeight: 1,
+            }}
+          >
+            <Box
+              component="span"
+              sx={{
+                fontSize: "1.15rem",
+                fontWeight: 800,
+                letterSpacing: "-0.03em",
+                color: white ? "#FFFFFF" : "#0F172A",
+              }}
+            >
+              {shortName || "Mainta"}
+            </Box>
+            <Box
+              component="span"
+              sx={{
+                fontSize: "0.625rem",
+                fontWeight: 700,
+                letterSpacing: "0.08em",
+                textTransform: "uppercase",
+                px: "5px",
+                py: "2px",
+                borderRadius: "4px",
+                backgroundColor: white ? "rgba(37, 99, 235, 0.25)" : "rgba(37, 99, 235, 0.1)",
+                color: white ? "#93C5FD" : "#2563EB",
+                border: white ? "1px solid rgba(147, 197, 253, 0.25)" : "1px solid rgba(37, 99, 235, 0.2)",
+              }}
+            >
+              CMMS
+            </Box>
+          </Box>
+        )}
       </LogoWrapper>
     </TooltipWrapper>
   );

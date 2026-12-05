@@ -7,7 +7,7 @@ import path from 'path';
 const apiUrl =
   process.env.EXPO_PUBLIC_API_URL ||
   process.env.API_URL ||
-  'https://kelocode.com/api';
+  'https://cmms.kelocode.com/api';
 const clarityId = process.env.CLARITY_ID;
 const googleServicesPlist = process.env.GOOGLE_SERVICES_PLIST;
 const sentryDsn = process.env.SENTRY_DSN;
@@ -31,26 +31,28 @@ if (process.env.GOOGLE_SERVICES_BASE64) {
   );
 }
 
+const hasAndroidGoogleServices = fs.existsSync(androidGoogleServicesPath);
+
 const plugins: ExpoConfig['plugins'] = [
   'react-native-nfc-manager',
   'expo-font',
   'expo-notifications',
   '@react-native-community/datetimepicker',
-  '@react-native-firebase/app',
+  ...(hasAndroidGoogleServices ? ['@react-native-firebase/app'] : []),
   './plugins/ios/withFmtXcode26Fix',
   [
     'expo-camera',
     {
-      cameraPermission: 'Permitir que Atlas CMMS acceda a la cámara para escanear códigos QR y tomar evidencias.'
+      cameraPermission: 'Permitir que Mainta CMMS acceda a la cámara para escanear códigos QR y tomar evidencias.'
     }
   ],
   [
     'expo-location',
     {
       locationAlwaysAndWhenInUsePermission:
-        'Permitir que Atlas CMMS acceda a tu ubicación para check-in QR y seguimiento GPS en ruta.',
+        'Permitir que Mainta CMMS acceda a tu ubicación para check-in QR y seguimiento GPS en ruta.',
       locationWhenInUsePermission:
-        'Permitir que Atlas CMMS acceda a tu ubicación para check-in QR y seguimiento GPS en ruta.'
+        'Permitir que Mainta CMMS acceda a tu ubicación para check-in QR y seguimiento GPS en ruta.'
     }
   ],
   [
@@ -82,12 +84,12 @@ if (process.env.SENTRY_AUTH_TOKEN) {
 
 export default ({ config }: ConfigContext): ExpoConfig => ({
   ...config,
-  name: 'Atlas CMMS',
-  slug: 'atlas-cmms',
+  name: 'Mainta CMMS',
+  slug: 'mainta-cmms',
   version: '1.0.48',
   orientation: 'portrait',
   icon: './assets/images/icon.png',
-  scheme: 'atlascmms',
+  scheme: 'maintacmms',
   userInterfaceStyle: 'automatic',
   newArchEnabled: false,
   notification: {
@@ -96,7 +98,7 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
   splash: {
     image: './assets/images/splash.png',
     resizeMode: 'contain',
-    backgroundColor: '#ffffff'
+    backgroundColor: '#F8FAFC'
   },
   updates: {
     fallbackToCacheTimeout: 0,
@@ -123,7 +125,9 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
     package: 'com.atlas.cmms',
     jsEngine: 'hermes',
     edgeToEdgeEnabled: true,
-    googleServicesFile: androidGoogleServicesPath,
+    ...(hasAndroidGoogleServices
+      ? { googleServicesFile: androidGoogleServicesPath }
+      : {}),
     runtimeVersion: 'appVersion' // Changed from policy object to fixed string
   },
   web: {

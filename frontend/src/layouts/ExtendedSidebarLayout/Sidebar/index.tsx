@@ -51,44 +51,26 @@ function Sidebar() {
           position: 'fixed',
           left: 0,
           top: 0,
-          background:
-            theme.palette.mode === 'dark'
-              ? alpha(lighten(theme.header.background, 0.1), 0.5)
-              : darken(theme.colors.alpha.black[100], 0.5),
-          boxShadow:
-            theme.palette.mode === 'dark' ? theme.sidebar.boxShadow : 'none'
+          background: '#0F172A',
+          borderRight: '1px solid #1E293B',
+          boxShadow: 'none'
         }}
       >
         <Scrollbar>
-          <Box mt={3}>
-            <Box
-              sx={{
-                display: 'flex',
-                justifyContent: 'center',
-                flexDirection: 'row'
-              }}
-            >
-              <Box>
-                <Logo white />
-                {!isWhiteLabeled && (
-                  <Typography
-                    style={{ cursor: 'pointer', color: 'white' }}
-                    fontSize={13}
-                    onClick={() => {
-                      window.open('https://www.intel-loop.com/', '_blank');
-                    }}
-                  >
-                    Powered by Intelloop
-                  </Typography>
-                )}
-              </Box>
-            </Box>
+          <Box
+            sx={{
+              height: theme.header.height,
+              display: 'flex',
+              alignItems: 'center',
+              px: 2.5
+            }}
+          >
+            <Logo white />
           </Box>
           <Divider
             sx={{
-              mt: theme.spacing(1),
               mx: theme.spacing(2),
-              background: theme.colors.alpha.trueWhite[10]
+              background: '#1E293B'
             }}
           />
           <SidebarMenu />
@@ -112,10 +94,7 @@ function Sidebar() {
       >
         <SidebarWrapper
           sx={{
-            background:
-              theme.palette.mode === 'dark'
-                ? theme.colors.alpha.white[100]
-                : darken(theme.colors.alpha.black[100], 0.5)
+            background: '#0F172A'
           }}
         >
           <Scrollbar>
