@@ -22,18 +22,31 @@ export default function AnalyticsCard({
       sx={{
         display: 'flex',
         flexDirection: 'column',
-        alignItems: 'center',
-        p: 2,
-        height
+        p: 2.5,
+        height,
+        borderRadius: '12px',
+        border: '1px solid #E2E8F0',
+        boxShadow: '0 1px 2px rgba(15, 23, 42, 0.04)'
       }}
     >
-      <Stack direction="row" spacing={1} alignItems="center">
-        <Typography variant="h4" textAlign="center">
+      <Stack
+        direction="row"
+        spacing={1}
+        alignItems="center"
+        justifyContent="space-between"
+        sx={{
+          width: '100%',
+          pb: 1.5,
+          mb: 1.5,
+          borderBottom: '1px solid #F1F5F9'
+        }}
+      >
+        <Typography variant="h4" sx={{ fontWeight: 700, color: '#0F172A' }}>
           {title}
         </Typography>
         {description && (
           <TooltipMUI title={t(description)}>
-            <InfoTwoToneIcon />
+            <InfoTwoToneIcon sx={{ fontSize: 18, color: '#94A3B8' }} />
           </TooltipMUI>
         )}
       </Stack>

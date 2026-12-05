@@ -52,19 +52,19 @@ const colors = {
   },
   layout: {
     general: {
-      bodyBg: '#F8FAFC'
+      bodyBg: '#F1F5F9'
     },
     sidebar: {
-      background: '#0F172A',
-      textColor: '#94A3B8',
-      dividerBg: '#1E293B',
-      menuItemColor: '#CBD5E1',
-      menuItemColorActive: '#FFFFFF',
+      background: '#FFFFFF',
+      textColor: '#475569',
+      dividerBg: '#E2E8F0',
+      menuItemColor: '#334155',
+      menuItemColorActive: '#1D4ED8',
       menuItemBg: 'transparent',
-      menuItemBgActive: '#1E293B',
+      menuItemBgActive: '#EFF6FF',
       menuItemIconColor: '#64748B',
-      menuItemIconColorActive: '#38BDF8',
-      menuItemHeadingColor: '#64748B'
+      menuItemIconColorActive: '#2563EB',
+      menuItemHeadingColor: '#94A3B8'
     }
   },
   alpha: {
@@ -240,7 +240,7 @@ export const PureLightTheme = createTheme({
     menuItemIconColor: colors.layout.sidebar.menuItemIconColor,
     menuItemIconColorActive: colors.layout.sidebar.menuItemIconColorActive,
     menuItemHeadingColor: colors.layout.sidebar.menuItemHeadingColor,
-    boxShadow: '1px 0 0 #1E293B',
+    boxShadow: '1px 0 0 #E2E8F0',
     width: '256px'
   },
   header: {

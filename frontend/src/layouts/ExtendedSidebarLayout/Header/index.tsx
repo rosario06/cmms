@@ -55,6 +55,8 @@ function Header() {
       display="flex"
       alignItems="center"
       sx={{
+        borderTop: '3px solid transparent',
+        borderImage: 'linear-gradient(90deg, #2563EB 0%, #0EA5E9 50%, #EA580C 100%) 1',
         borderBottom:
           theme.palette.mode === 'dark'
             ? '1px solid #1E293B'
@@ -68,7 +70,7 @@ function Header() {
         alignItems="center"
         spacing={2}
       >
-        <IconButton size="small" onClick={()=>navigate(-1)} disabled={location.key==='default'}>
+        <IconButton size="small" onClick={() => navigate(-1)} disabled={location.key === 'default'}>
           <ArrowBackTwoToneIcon fontSize="small" />
         </IconButton>
         <Typography variant="h3" sx={{ fontWeight: 700, letterSpacing: '-0.02em' }}>{title}</Typography>

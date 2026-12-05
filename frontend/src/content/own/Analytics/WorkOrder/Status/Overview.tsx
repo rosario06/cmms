@@ -1,4 +1,4 @@
-import { Stack, Typography } from '@mui/material';
+import { Box, Stack, Typography } from '@mui/material';
 import { useTranslation } from 'react-i18next';
 import AnalyticsCard from '../../AnalyticsCard';
 import { Filter } from '../WOModal';
@@ -68,37 +68,81 @@ function Overview({ handleOpenModal, start, end, companyId }: WOStatusNumbersPro
       value: overview.mtta
     }
   ];
+  const accentColors = ['#2563EB', '#16A34A', '#0284C7', '#EA580C', '#6366F1'];
+
   return (
     <AnalyticsCard
       title={t('the_numbers')}
-      height={200}
+      height={210}
       description="compliant_wo_description"
     >
       <Stack sx={{ height: '100%', justifyContent: 'center' }}>
         {loading.overview ? (
           <Loading />
         ) : (
-          <Stack direction="row" spacing={2}>
-            {datas.map((data) => (
-              <Stack key={data.label} alignItems="center">
+          <Box
+            sx={{
+              display: 'grid',
+              gridTemplateColumns: {
+                xs: 'repeat(2, minmax(0, 1fr))',
+                sm: 'repeat(5, minmax(0, 1fr))'
+              },
+              gap: 1.5,
+              width: '100%'
+            }}
+          >
+            {datas.map((data, idx) => (
+              <Box
+                key={data.label}
+                onClick={() =>
+                  data.config &&
+                  handleOpenModal(
+                    data.config.columns,
+                    data.config.filters,
+                    t('the_numbers')
+                  )
+                }
+                sx={{
+                  p: 1.5,
+                  borderRadius: '10px',
+                  backgroundColor: '#F8FAFC',
+                  border: '1px solid #E2E8F0',
+                  borderTop: `3px solid ${accentColors[idx % accentColors.length]}`,
+                  cursor: data.config ? 'pointer' : 'default',
+                  transition: 'all 0.15s ease',
+                  '&:hover': data.config
+                    ? {
+                        backgroundColor: '#EFF6FF',
+                        borderColor: '#BFDBFE'
+                      }
+                    : undefined
+                }}
+              >
                 <Typography
                   variant="h2"
-                  fontWeight="bold"
-                  style={{ cursor: data.config ? 'pointer' : 'auto' }}
-                  onClick={() =>
-                    handleOpenModal(
-                      data.config.columns,
-                      data.config.filters,
-                      t('the_numbers')
-                    )
-                  }
+                  sx={{
+                    fontFamily: '"JetBrains Mono", monospace',
+                    fontWeight: 700,
+                    fontSize: '1.5rem',
+                    color: '#0F172A',
+                    mb: 0.5
+                  }}
                 >
                   {data.value}
                 </Typography>
-                <Typography>{data.label}</Typography>
-              </Stack>
+                <Typography
+                  sx={{
+                    fontSize: '0.75rem',
+                    fontWeight: 600,
+                    color: '#64748B',
+                    lineHeight: 1.25
+                  }}
+                >
+                  {data.label}
+                </Typography>
+              </Box>
             ))}
-          </Stack>
+          </Box>
         )}
       </Stack>
     </AnalyticsCard>

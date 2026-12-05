@@ -54,7 +54,9 @@ function SidebarFooter() {
   return (
     <Box
       sx={{
-        height: 60
+        height: 60,
+        backgroundColor: '#F8FAFC',
+        gap: 1
       }}
       display="flex"
       alignItems="center"
@@ -64,13 +66,15 @@ function SidebarFooter() {
         <LightTooltip placement="top" arrow title={t('upgrade_now')}>
           <IconButton
             sx={{
-              background: `${theme.colors.alpha.trueWhite[10]}`,
-              color: `${theme.colors.alpha.trueWhite[70]}`,
+              background: '#FFFFFF',
+              border: '1px solid #E2E8F0',
+              color: '#475569',
               transition: `${theme.transitions.create(['all'])}`,
 
               '&:hover': {
-                background: `${alpha(theme.colors.alpha.trueWhite[100], 0.2)}`,
-                color: `${theme.colors.alpha.trueWhite[100]}`
+                background: '#EFF6FF',
+                borderColor: '#BFDBFE',
+                color: '#2563EB'
               }
             }}
             component={isCloudVersion ? RouterLink : 'a'}
@@ -92,13 +96,15 @@ function SidebarFooter() {
       <LightTooltip placement="top" arrow title={t('documentation')}>
         <IconButton
           sx={{
-            background: `${theme.colors.alpha.trueWhite[10]}`,
-            color: `${theme.colors.alpha.trueWhite[70]}`,
+            background: '#FFFFFF',
+            border: '1px solid #E2E8F0',
+            color: '#475569',
             transition: `${theme.transitions.create(['all'])}`,
 
             '&:hover': {
-              background: `${alpha(theme.colors.alpha.trueWhite[100], 0.2)}`,
-              color: `${theme.colors.alpha.trueWhite[100]}`
+              background: '#EFF6FF',
+              borderColor: '#BFDBFE',
+              color: '#2563EB'
             }
           }}
           onClick={() => window.open('https://grashjs.github.io/user-guide')}
@@ -110,13 +116,15 @@ function SidebarFooter() {
         <LightTooltip placement="top" arrow title={t('wo_calendar')}>
           <IconButton
             sx={{
-              background: `${theme.colors.alpha.trueWhite[10]}`,
-              color: `${theme.colors.alpha.trueWhite[70]}`,
+              background: '#FFFFFF',
+              border: '1px solid #E2E8F0',
+              color: '#475569',
               transition: `${theme.transitions.create(['all'])}`,
 
               '&:hover': {
-                background: `${alpha(theme.colors.alpha.trueWhite[100], 0.2)}`,
-                color: `${theme.colors.alpha.trueWhite[100]}`
+                background: '#EFF6FF',
+                borderColor: '#BFDBFE',
+                color: '#2563EB'
               }
             }}
             to="/app/work-orders?view=calendar"
@@ -129,13 +137,15 @@ function SidebarFooter() {
       <LightTooltip placement="top" arrow title={t('Logout')}>
         <IconButton
           sx={{
-            background: `${theme.colors.alpha.trueWhite[10]}`,
-            color: `${theme.colors.alpha.trueWhite[70]}`,
+            background: '#FFFFFF',
+            border: '1px solid #E2E8F0',
+            color: '#475569',
             transition: `${theme.transitions.create(['all'])}`,
 
             '&:hover': {
-              background: `${alpha(theme.colors.alpha.trueWhite[100], 0.2)}`,
-              color: `${theme.colors.alpha.trueWhite[100]}`
+              background: '#FEF2F2',
+              borderColor: '#FECACA',
+              color: '#DC2626'
             }
           }}
           onClick={handleLogout}

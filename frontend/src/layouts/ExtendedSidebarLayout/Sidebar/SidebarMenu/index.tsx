@@ -34,9 +34,10 @@ const MenuWrapper = styled(Box)(
 
     .MuiListSubheader-root {
       text-transform: uppercase;
-      font-weight: bold;
-      font-size: ${theme.typography.pxToRem(12)};
-      color: ${theme.colors.alpha.trueWhite[50]};
+      font-weight: 700;
+      font-size: ${theme.typography.pxToRem(11)};
+      letter-spacing: 0.08em;
+      color: #94A3B8;
       padding: ${theme.spacing(0, 2.5)};
       line-height: 1.4;
     }
@@ -55,17 +56,17 @@ const SubMenuWrapper = styled(Box)(
           right: ${theme.spacing(3.2)};
 
           .MuiBadge-standard {
-            background: ${theme.colors.primary.main};
+            background: #2563EB;
             font-size: ${theme.typography.pxToRem(10)};
             font-weight: bold;
             text-transform: uppercase;
-            color: ${theme.palette.primary.contrastText};
+            color: #FFFFFF;
           }
         }
     
         .MuiButton-root {
           display: flex;
-          color: #94A3B8;
+          color: #475569;
           background-color: transparent;
           width: 100%;
           justify-content: flex-start;
@@ -92,26 +93,32 @@ const SubMenuWrapper = styled(Box)(
           }
           
           .MuiButton-endIcon {
-            color: #64748B;
+            color: #94A3B8;
             margin-left: auto;
             opacity: .8;
             font-size: ${theme.typography.pxToRem(18)};
           }
 
-          &.active,
           &:hover {
-            background-color: #1E293B;
-            color: #FFFFFF;
+            background-color: #F8FAFC;
+            color: #0F172A;
 
             .MuiButton-startIcon,
             .MuiButton-endIcon {
-              color: #38BDF8;
+              color: #2563EB;
             }
           }
 
           &.active {
+            background-color: #EFF6FF;
+            color: #1D4ED8;
             box-shadow: inset 3px 0 0 #2563EB;
             font-weight: 600;
+
+            .MuiButton-startIcon,
+            .MuiButton-endIcon {
+              color: #2563EB;
+            }
           }
         }
 

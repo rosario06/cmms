@@ -51,8 +51,9 @@ function Sidebar() {
           position: 'fixed',
           left: 0,
           top: 0,
-          background: '#0F172A',
-          borderRight: '1px solid #1E293B',
+          background: '#FFFFFF',
+          borderRight: '1px solid #E2E8F0',
+          color: '#334155',
           boxShadow: 'none'
         }}
       >
@@ -65,19 +66,19 @@ function Sidebar() {
               px: 2.5
             }}
           >
-            <Logo white />
+            <Logo />
           </Box>
           <Divider
             sx={{
               mx: theme.spacing(2),
-              background: '#1E293B'
+              background: '#E2E8F0'
             }}
           />
           <SidebarMenu />
         </Scrollbar>
         <Divider
           sx={{
-            background: theme.colors.alpha.trueWhite[10]
+            background: '#E2E8F0'
           }}
         />
         <SidebarFooter />
@@ -94,7 +95,8 @@ function Sidebar() {
       >
         <SidebarWrapper
           sx={{
-            background: '#0F172A'
+            background: '#FFFFFF',
+            color: '#334155'
           }}
         >
           <Scrollbar>
